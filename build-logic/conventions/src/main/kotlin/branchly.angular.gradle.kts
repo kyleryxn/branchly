@@ -34,7 +34,7 @@ val angularTest = tasks.register<Exec>("angularTest") {
     description = "Runs the Angular unit tests once with Vitest and writes a JUnit XML report."
     dependsOn(npmInstall)
 
-    val report = layout.buildDirectory.file("test-results/angular/junit.xml")
+    val report = layout.buildDirectory.file("test-results/angularTest/junit.xml")
     workingDir = layout.projectDirectory.asFile
     commandLine(
         npm, "run", "test", "--",
