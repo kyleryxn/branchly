@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """Updates CHANGELOG.md from the Conventional Commit messages in Git.
 
-The [Unreleased] section is rebuilt from every commit since the last release tag, so it always matches
-the history, survives rebases and squashes, and running the script twice changes nothing. Released
-sections are never touched.
+The commit entries in [Unreleased] are rebuilt from every commit since the last release tag, so they
+always match the history, survive rebases and squashes, and running the script twice changes nothing.
+Lines you write there yourself are kept under their heading, above the commit entries; a line counts as
+generated only if it ends in a commit hash, such as ([9fcb841](...)). Released sections are never
+touched.
 
 Which commits make it in, and under which Keep a Changelog heading, is set by SECTIONS below. Commits
 that don't follow <type>(<scope>): <summary>, merges, and types that users don't notice (docs, test,
@@ -40,12 +42,17 @@ SECTIONS: dict[str, tuple[str, ...]] = {
 # Where a breaking commit goes when its type has no section of its own, such as refactor!.
 BREAKING_SECTION = "Changed"
 
+# Every Keep a Changelog heading, in its order; hand-written ones such as Security go here too.
+HEADING_ORDER = ("Added", "Changed", "Deprecated", "Removed", "Fixed", "Security")
+
 TAG_PREFIX = "v"
 
 COMMIT_PATTERN = re.compile(
     r"^(?P<type>[a-z]+)(?:\((?P<scope>[a-z0-9-]+)\))?(?P<bang>!)?: (?P<summary>.+)$"
 )
 LINK_PATTERN = re.compile(r"^\[(?P<name>[^\]]+)\]: (?P<url>\S+)\s*$")
+# An entry this script wrote: a bullet ending in the commit's short hash, linked or not.
+GENERATED_PATTERN = re.compile(r"^- .* \((?:\[[0-9a-f]{7}\]\(\S+/commit/[0-9a-f]{40}\)|[0-9a-f]{7})\)$")
 UNRELEASED_HEADING = "## [Unreleased]"
 
 # git log fields are split by the unit separator and records by the record separator, since neither
@@ -173,22 +180,66 @@ def commits_since(tag: str | None) -> list[Commit]:
     return commits
 
 
-def render_entries(commits: list[Commit], repo_url: str | None) -> list[str]:
+def tidy(lines: list[str]) -> list[str]:
     """
-    Returns the subsections for a release: one heading per section that has entries, breaking ones first.
+    Returns the lines without blank lines at either end, and with each run of blank lines cut to one.
 
-    :param commits: the commits in the release, newest first
+    :param lines: the lines to tidy
+    """
+    tidied: list[str] = []
+    for line in lines:
+        if line.strip() or (tidied and tidied[-1].strip()):
+            tidied.append(line)
+    while tidied and not tidied[-1].strip():
+        tidied.pop()
+    return tidied
+
+
+def manual_lines(body: list[str]) -> dict[str | None, list[str]]:
+    """
+    Returns the hand-written lines of a section, by the ### heading they're under.
+
+    :param body: the lines of the section after its ## heading
+    :return: the lines under each heading, in order; the key None holds any lines before the first heading
+    """
+    manual: dict[str | None, list[str]] = {}
+    heading: str | None = None
+    for line in body:
+        if line.startswith("### "):
+            heading = line.removeprefix("### ").strip()
+            manual.setdefault(heading, [])
+        elif not GENERATED_PATTERN.match(line):
+            manual.setdefault(heading, []).append(line)
+    return {heading: tidy(lines) for heading, lines in manual.items() if tidy(lines)}
+
+
+def render_entries(
+    commits: list[Commit], repo_url: str | None, manual: dict[str | None, list[str]]
+) -> list[str]:
+    """
+    Returns the body of a section: any text before the first heading, then one ### heading per kind of
+    change that has entries, with the hand-written lines first and the commits, breaking ones first, after.
+
+    :param commits: the commits in the section, newest first
     :param repo_url: the GitHub page of the repository, or None
+    :param manual: the hand-written lines to keep, by heading, as manual_lines returns them
     """
     lines: list[str] = []
-    for heading in SECTIONS:
+    if None in manual:
+        lines.append("")
+        lines.extend(manual[None])
+
+    extra_headings = [heading for heading in manual if heading is not None and heading not in HEADING_ORDER]
+    for heading in [*HEADING_ORDER, *extra_headings]:
         chosen = [commit for commit in commits if commit.section() == heading]
-        if not chosen:
+        notes = manual.get(heading, [])
+        if not chosen and not notes:
             continue
         chosen.sort(key=lambda commit: not commit.breaking)
         lines.append("")
         lines.append(f"### {heading}")
         lines.append("")
+        lines.extend(notes)
         lines.extend(commit.entry(repo_url) for commit in chosen)
     return lines
 
@@ -237,16 +288,17 @@ def render_links(links: dict[str, str], release: str | None) -> list[str]:
 
 def update(text: str, release: str | None, today: datetime.date) -> str:
     """
-    Returns the changelog with [Unreleased] rebuilt from Git, and optionally released.
+    Returns the changelog with [Unreleased]'s commit entries rebuilt from Git, keeping its hand-written
+    lines, and optionally released.
 
     :param text: the current changelog
     :param release: the version to release, such as 1.2.0, or None to only rebuild [Unreleased]
     :param today: the date to give a release
     """
-    head, _, released, links = split_changelog(text)
+    head, unreleased, released, links = split_changelog(text)
     tag = last_release_tag()
     repo_url = github_url()
-    entries = render_entries(commits_since(tag), repo_url)
+    entries = render_entries(commits_since(tag), repo_url, manual_lines(unreleased))
 
     body: list[str] = []
     if release is None:

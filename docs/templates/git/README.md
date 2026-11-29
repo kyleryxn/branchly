@@ -94,9 +94,12 @@ rebuilds the `[Unreleased]` section of `CHANGELOG.md` from the commits since the
 
 Other types are left out, since users don't notice them. The hook only changes the file in your
 working tree, so the update goes in with the next commit you stage it in; the hook can't add it to
-the commit that triggered it, because that commit's hash is in the entry. The section is rebuilt
-from scratch each time, so edit commit messages rather than the section itself. Released sections
-are never touched.
+the commit that triggered it, because that commit's hash is in the entry.
+
+The commit entries, the lines ending in a linked hash, are rebuilt each time, so to reword one,
+reword the commit. Anything else you write in `[Unreleased]` is kept under its heading, above the
+commit entries, and moves into the release with them; that's the place for notes no commit covers,
+such as a `### Security` or `### Deprecated` line. Released sections are never touched.
 
 If a rebase or merge stops on a conflict in `CHANGELOG.md`, it doesn't matter which side you keep:
 `git checkout --ours CHANGELOG.md`, `git add` it and continue, and the hook rebuilds the section
