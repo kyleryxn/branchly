@@ -1,0 +1,13 @@
+<app-page-header heading="Branchly" />
+
+<section class="card stack home" aria-labelledby="open-heading">
+  <h2 id="open-heading">Open a tree</h2>
+  <form class="cluster" (submit)="$event.preventDefault(); open(treeId.value)">
+    <div class="field field--floating">
+      <input #treeId id="tree-id" type="text" autocomplete="off" placeholder=" " />
+      <label for="tree-id">Tree ID</label>
+    </div>
+    <button type="submit">Open</button>
+  </form>
+  <p>No tree yet? <a routerLink="/trees/create-tree">Create a tree</a></p>
+</section>

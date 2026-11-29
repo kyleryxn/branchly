@@ -1,0 +1,34 @@
+<app-page-header heading="Places" />
+
+@if (places.error()) {
+  <p class="error" role="alert">Couldn't load the places. Check that the backend is running.</p>
+} @else if (places.hasValue()) {
+  <div class="places-layout">
+    <section class="card places-panel" aria-label="Every place">
+      @if (places.value().length === 0) {
+        <p class="empty">No places yet. Start with the largest (a country), then add the places inside it.</p>
+      } @else {
+        <ul class="places">
+          @for (place of places.value(); track place.id) {
+            <li [class.editing]="editing() === place.id">
+              <span class="place">{{ place.formatted }}</span>
+              <span class="type">{{ typeLabel(place.type) }}</span>
+              <button type="button" class="button--quiet" (click)="edit(place.id)">Edit</button>
+            </li>
+          }
+        </ul>
+      }
+    </section>
+
+    <aside class="stack forms-panel">
+      <app-place-form class="card" [placeId]="editing()" (saved)="onSaved()" />
+      @if (editing()) {
+        <div>
+          <button type="button" class="button--quiet" (click)="stopEditing()">Add a new place instead</button>
+        </div>
+      }
+    </aside>
+  </div>
+} @else {
+  <p aria-live="polite">Loading…</p>
+}

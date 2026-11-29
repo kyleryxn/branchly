@@ -1,0 +1,12 @@
+// Global styles, in 7-1 order: vendors, themes, base, layout, components.
+// abstracts/ outputs no CSS; themes/ reads it. Component-specific styles live next to each component.
+
+@use "vendors/fontsource";
+@use "vendors/normalize";
+@use "themes/default";
+@use "base/elements";
+@use "layout/flex";
+@use "components/card";
+@use "components/forms";
+@use "components/dropdown";
+@use "components/floating-label";

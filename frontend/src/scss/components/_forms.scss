@@ -1,0 +1,107 @@
+// Shared form styles. A .field is a label above its control; layouts come from .stack and .cluster.
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+
+  label {
+    font-size: var(--font-size-small);
+    font-weight: 600;
+  }
+}
+
+// Only in a row: grow to share it, but don't shrink below a usable width before wrapping.
+// In a .stack column, a basis would set the field's height instead, so it's left alone there.
+.cluster > .field {
+  flex: 1 1 10rem;
+}
+
+/// A narrow field for short values (day, year); it doesn't grow.
+.cluster > .field--narrow {
+  flex: 0 0 6rem;
+}
+
+input,
+select,
+textarea {
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  font: inherit;
+  color: inherit;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+button:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 1px;
+}
+
+fieldset {
+  margin: 0;
+  padding: var(--space-3) var(--space-4) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+legend {
+  padding-inline: var(--space-1);
+  font-size: var(--font-size-small);
+  font-weight: 600;
+}
+
+button {
+  padding: var(--space-2) var(--space-4);
+  font: inherit;
+  font-weight: 600;
+  color: var(--color-on-accent);
+  background: var(--color-accent);
+  border: 0;
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+button:hover:not(:disabled) {
+  background-color: var(--color-accent-hover);
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+/// A secondary button, such as "Add a name" or "Remove": outlined instead of filled, so the form's
+/// main button stays the one that stands out.
+.button--quiet {
+  color: var(--color-accent);
+  background: transparent;
+  border: 1px solid var(--color-border);
+}
+
+.button--quiet:hover:not(:disabled) {
+  background-color: var(--color-bg);
+}
+
+/// The row of buttons at the end of a form, pushed to the right.
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+.error {
+  color: var(--color-error);
+  font-size: var(--font-size-small);
+
+  &::before {
+    content: "Error: ";
+    font-weight: 600;
+  }
+}
+

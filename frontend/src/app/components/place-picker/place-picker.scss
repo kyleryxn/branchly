@@ -1,0 +1,28 @@
+// block lets the picker take part in .stack and .cluster layouts like a .field does.
+:host {
+  display: block;
+  min-width: 0;
+}
+
+// Label above, then the chosen place and its Change button on one row; the button wraps under on a narrow screen.
+.place-picker__chosen {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--space-3);
+}
+
+.place-picker__label {
+  flex-basis: 100%;
+  font-size: var(--font-size-small);
+  font-weight: 600;
+}
+
+.place-picker__name {
+  flex: 1 1 12rem;
+}
+
+// The new-place panel, set in from the search input so it reads as part of this field.
+.place-picker__new {
+  padding: var(--space-1);
+}

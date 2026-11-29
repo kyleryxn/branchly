@@ -1,0 +1,6 @@
+@if (backLink(); as link) {
+  <a class="back" [routerLink]="link">{{ backLabel() }}</a>
+}
+
+<h1>{{ heading() }}</h1>
+<ng-content />

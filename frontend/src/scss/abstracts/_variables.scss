@@ -1,0 +1,45 @@
+@use 'sass:color';
+
+// Font
+$font-title: 'New Rocker', sans-serif;
+$font-body: 'Roboto Condensed Variable', sans-serif;
+$font-heading: 'Open Sans Variable', sans-serif;
+
+$font-size-small: 0.875rem;
+
+// Spacing scale: pick a step rather than inventing a size.
+$space-1: 0.25rem;
+$space-2: 0.5rem;
+$space-3: 0.75rem;
+$space-4: 1rem;
+$space-6: 1.5rem;
+$space-8: 2rem;
+
+$radius: 0.5rem;
+$content-width: 64rem;
+
+// Palette, lightest to darkest. Names say what the colour is, not what it's for.
+$white: #ffffff;
+$gray-50: #f6f7f4;
+$gray-200: #d6dad2;
+$gray-300: #e6e6e3;
+$gray-400: #a3a8ad;
+$gray-600: #5c6370;
+$gray-750: #353a3f;
+$gray-850: #1e2124;
+$gray-900: #1f2328;
+$gray-950: #15171a;
+
+$green-200: #8fd1ae;
+$green-300: #74c29a;
+$green-400: #9fb96a;
+$green-700: #2f6f4f;
+$green-800: #245a3f;
+$green-950: #0d1f15;
+
+$red-200: #f2a49d;
+$red-700: #b3261e;
+
+// Derived at compile time: Sass can do colour maths that var() can't.
+$focus-light: color.change($green-700, $alpha: 0.4);
+$focus-dark: color.change($green-300, $alpha: 0.4);

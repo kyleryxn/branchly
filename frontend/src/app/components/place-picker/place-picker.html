@@ -1,0 +1,110 @@
+@if (selected(); as place) {
+  <div class="place-picker__chosen">
+    <span class="place-picker__label">{{ label() }}</span>
+    <span class="place-picker__name">{{ place.formatted }}</span>
+    <button type="button" class="button--quiet" (click)="clear()" [disabled]="disabled()">Change</button>
+  </div>
+} @else {
+  <!-- The dropdown floats over what follows, so opening it doesn't push the rest of the form down. -->
+  <div class="dropdown-anchor" (keydown.escape)="close(); $event.stopPropagation()">
+    <div class="field field--floating">
+      <input
+        [id]="inputId()"
+        type="text"
+        autocomplete="off"
+        placeholder=" "
+        [value]="typed()"
+        [disabled]="disabled()"
+        (input)="search($any($event.target).value)"
+        (focus)="reopen()"
+        (blur)="markTouched()"
+      />
+      <label [attr.for]="inputId()">{{ label() }}</label>
+    </div>
+
+    @if (open() && (creating() || searched())) {
+      <div class="dropdown stack">
+        @if (creating()) {
+          <!-- Enter here adds the place instead of submitting the surrounding form. -->
+          <div class="place-picker__new stack" role="group" [attr.aria-label]="'New place for ' + label()"
+               (keydown.enter)="$event.preventDefault(); createPlace()">
+            <div class="cluster">
+              <div class="field field--floating">
+                <input [id]="inputId() + '-new-name'" type="text" [formControl]="newPlace.controls.name" autocomplete="off"
+                       maxlength="200" placeholder=" " />
+                <label [attr.for]="inputId() + '-new-name'">Name</label>
+              </div>
+              <div class="field">
+                <label [attr.for]="inputId() + '-new-type'">Type</label>
+                <select [id]="inputId() + '-new-type'" [formControl]="newPlace.controls.type">
+                  <option [ngValue]="null" disabled>Choose…</option>
+                  @for (type of placeTypes; track type.value) {
+                    <option [ngValue]="type.value">{{ type.label }}</option>
+                  }
+                </select>
+              </div>
+            </div>
+            <app-place-picker [formControl]="newPlace.controls.parent" [inputId]="inputId() + '-new-parent'"
+                              label="Within (optional)" [allowTyped]="false" />
+            @if (newPlace.touched && newPlace.invalid) {
+              <p class="error" role="alert">Enter the place's name and choose its type.</p>
+            }
+            @if (createError(); as message) {
+              <p class="error" role="alert">{{ message }}</p>
+            }
+            <div class="cluster">
+              <button type="button" (click)="createPlace()" [disabled]="saving()">Add place</button>
+              <button type="button" class="button--quiet" (click)="cancelCreating()">Cancel</button>
+            </div>
+          </div>
+        } @else if (searched(); as query) {
+          @if (results().length > 0) {
+            <ul class="dropdown__list" [attr.aria-label]="label() + ' matches'">
+              @for (place of results(); track place.id) {
+                <li>
+                  <button type="button" (click)="choose(place)">{{ place.formatted }}</button>
+                </li>
+              }
+            </ul>
+          } @else {
+            <p class="dropdown__note" role="status">
+              No places match “{{ query }}”.
+              @if (allowTyped()) {
+                It'll be saved as typed until you add it as a place.
+              }
+            </p>
+          }
+          @if (geoResults(); as geoPlaces) {
+            @if (geoPlaces.length > 0) {
+              <ul class="dropdown__list" [attr.aria-label]="label() + ' GeoNames matches'">
+                @for (place of geoPlaces; track place.geonameId) {
+                  <li>
+                    <button type="button" (click)="importGeoNames(place)" [disabled]="geoBusy()">
+                      {{ place.formatted }} <span class="dropdown__tag">GeoNames</span>
+                    </button>
+                  </li>
+                }
+              </ul>
+            } @else {
+              <p class="dropdown__note" role="status">GeoNames has nothing more for “{{ query }}”.</p>
+            }
+          }
+          @if (geoError(); as message) {
+            <p class="error" role="alert">{{ message }}</p>
+          }
+          <div class="cluster place-picker__actions">
+            @if (geoResults() === undefined) {
+              <button type="button" class="button--quiet place-picker__geonames" (click)="searchGeoNames()"
+                      [disabled]="disabled() || geoBusy()">
+                Search GeoNames for “{{ query }}”
+              </button>
+            }
+            <button type="button" class="button--quiet place-picker__add" (click)="startCreating()" [disabled]="disabled()">
+              + Add “{{ query }}” by hand
+            </button>
+          </div>
+        }
+      </div>
+    }
+  </div>
+}

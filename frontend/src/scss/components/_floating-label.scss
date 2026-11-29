@@ -1,0 +1,58 @@
+/*
+ * A field whose label sits inside its control like a placeholder, then floats up onto the top border
+ * when the control has focus or a value.
+ *
+ * The HTML must put the control *before* its label and give it placeholder=" ":
+ * - CSS can only style an element based on an earlier sibling (the + selector), so the label comes second.
+ * - :placeholder-shown is true only while the control is empty, which is how CSS tells "no value yet".
+ *   It needs a placeholder to exist, so a single space is used.
+ *
+ * Use it on text inputs and textareas. A <select> is never empty, and narrow number fields have no room.
+ */
+
+.field--floating {
+  position: relative;
+
+  > label {
+    position: absolute;
+    // Line the label up with the control's text: its border (1px) plus its padding.
+    top: calc(var(--space-2) + 1px);
+    left: calc(var(--space-3) + 1px - var(--space-1));
+    padding-inline: var(--space-1);
+    font-size: 1rem;
+    font-weight: 400;
+    color: var(--color-muted);
+    // Covers the border behind the floated label.
+    background: var(--color-surface);
+    transform-origin: left center;
+    // Clicks go through to the control underneath.
+    pointer-events: none;
+    transition:
+      top 0.15s ease,
+      transform 0.15s ease,
+      color 0.15s ease;
+  }
+
+  > input:focus + label,
+  > input:not(:placeholder-shown) + label,
+  > textarea:focus + label,
+  > textarea:not(:placeholder-shown) + label {
+    // Centre the label on the top border, at 80% size.
+    top: 0;
+    transform: translateY(-50%) scale(0.8);
+    font-weight: 600;
+    color: var(--color-text);
+  }
+
+  // The real placeholder (one space) is never meant to be seen.
+  > input::placeholder,
+  > textarea::placeholder {
+    color: transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .field--floating > label {
+    transition: none;
+  }
+}

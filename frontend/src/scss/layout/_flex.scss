@@ -1,0 +1,16 @@
+// Two reusable flex layouts. Almost every arrangement in the app is one of these.
+
+/// Children in a column with even gaps: form fields, a card's contents, a sidebar of cards.
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+/// Children in a row that wraps onto new lines when space runs out: buttons, short fields, tags.
+.cluster {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3);
+}

@@ -1,0 +1,4 @@
+// The host gets .card from the tree page; display: block lets its padding and border apply.
+:host {
+  display: block;
+}

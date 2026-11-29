@@ -1,0 +1,6 @@
+methodName                                                                 | expected
+givenDayWithoutMonth_whenCreatingDate_thenIllegalArgumentExceptionIsThrown | Given day without month, when creating date, then illegal argument exception is thrown
+givenLeapYear_whenCreatingFebruary29_thenDateIsAccepted                    | Given leap year, when creating february 29, then date is accepted
+givenHTTPStatus_whenMapping_thenOK                                         | Given http status, when mapping, then ok
+given__doubleUnderscore                                                    | Given, double underscore
+singleWord                                                                 | Single word

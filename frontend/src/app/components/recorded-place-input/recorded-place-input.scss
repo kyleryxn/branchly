@@ -1,0 +1,11 @@
+// block lets the field take part in .stack and .cluster layouts like a .field does.
+:host {
+  display: block;
+  min-width: 0;
+}
+
+// The present-day name after a match found under an old one, quieter than the name that matched.
+.recorded-place__now {
+  color: var(--color-muted);
+  font-size: var(--font-size-small);
+}

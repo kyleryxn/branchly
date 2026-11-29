@@ -1,0 +1,17 @@
+spring:
+  http:
+    converters:
+      preferred-json-mapper: gson
+  datasource:
+    url: jdbc:postgresql://localhost:5433/branchly
+    username: branchly
+    password: ${DB_PASSWORD:local_dev_only}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+
+branchly:
+  geonames:
+    # Free account at geonames.org; turn on "free web services" on its account page.
+    username: ${GEONAMES_USERNAME:kyleryxn}
+    base-url: https://secure.geonames.org

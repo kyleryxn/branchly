@@ -1,0 +1,106 @@
+<form class="stack" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  @if (placeId()) {
+    <h2>Edit place</h2>
+  } @else {
+    <h2>Add a place</h2>
+  }
+
+  <div class="cluster">
+    <div class="field field--floating">
+      <input id="place-name" type="text" formControlName="primaryName" autocomplete="off" maxlength="200" placeholder=" " />
+      <label for="place-name">Name today</label>
+    </div>
+    <div class="field field--narrow field--floating">
+      <input id="place-language" type="text" formControlName="primaryLanguage" autocomplete="off" maxlength="35" placeholder=" " />
+      <label for="place-language">Language</label>
+    </div>
+  </div>
+  @if (form.controls.primaryName.invalid && form.controls.primaryName.touched) {
+    <p class="error" role="alert">Enter the name the place goes by today.</p>
+  }
+  @if (form.controls.primaryLanguage.invalid && form.controls.primaryLanguage.touched) {
+    <p class="error" role="alert">Language: use a code such as "el", "ro", or "de-AT", or leave it empty.</p>
+  }
+
+  <div class="field">
+    <label for="place-type">Type</label>
+    <select id="place-type" formControlName="type">
+      @for (type of types; track type.value) {
+        <option [value]="type.value">{{ type.label }}</option>
+      }
+    </select>
+  </div>
+
+  <fieldset class="stack" formArrayName="parents">
+    <legend>Part of</legend>
+    <p class="hint">The larger place it lies in. If that changed, add one row per period. Leave "From" empty if it's always been so, and "To" empty if it still is.</p>
+    @for (row of form.controls.parents.controls; track row; let i = $index) {
+      <div class="place-row cluster" [formGroupName]="i">
+        <app-place-picker class="place-row__place" formControlName="parent" [inputId]="'parent-' + i" label="Parent place" [allowTyped]="false" />
+        <div class="field field--narrow">
+          <label [attr.for]="'parent-from-' + i">From</label>
+          <input [id]="'parent-from-' + i" type="number" formControlName="fromYear" min="1" max="9999" step="1" />
+        </div>
+        <div class="field field--narrow">
+          <label [attr.for]="'parent-to-' + i">To</label>
+          <input [id]="'parent-to-' + i" type="number" formControlName="toYear" min="1" max="9999" step="1" />
+        </div>
+        <button type="button" class="button--quiet" (click)="removeParent(i)">Remove</button>
+      </div>
+      @if (row.invalid && row.touched) {
+        <p class="error" role="alert">Parent {{ i + 1 }}: choose a place, and make "From" no later than "To".</p>
+      }
+    }
+    <div>
+      <button type="button" class="button--quiet" id="add-parent" (click)="addParent()">Add a parent</button>
+    </div>
+  </fieldset>
+
+  <fieldset class="stack" formArrayName="alternateNames">
+    <legend>Other names</legend>
+    <p class="hint">Names in other languages, with no years. A former name gets the years it was used, and is shown for events in those years.</p>
+    @for (row of form.controls.alternateNames.controls; track row; let i = $index) {
+      <div class="place-row cluster" [formGroupName]="i">
+        <div class="field field--floating">
+          <input [id]="'name-' + i" type="text" formControlName="name" autocomplete="off" maxlength="200" placeholder=" " />
+          <label [attr.for]="'name-' + i">Name</label>
+        </div>
+        <div class="field field--narrow field--floating">
+          <input [id]="'name-language-' + i" type="text" formControlName="language" autocomplete="off" maxlength="35" placeholder=" " />
+          <label [attr.for]="'name-language-' + i">Language</label>
+        </div>
+        <div class="field field--narrow">
+          <label [attr.for]="'name-from-' + i">From</label>
+          <input [id]="'name-from-' + i" type="number" formControlName="fromYear" min="1" max="9999" step="1" />
+        </div>
+        <div class="field field--narrow">
+          <label [attr.for]="'name-to-' + i">To</label>
+          <input [id]="'name-to-' + i" type="number" formControlName="toYear" min="1" max="9999" step="1" />
+        </div>
+        <button type="button" class="button--quiet" (click)="removeName(i)">Remove</button>
+      </div>
+      @if (row.invalid && row.touched) {
+        <p class="error" role="alert">Name {{ i + 1 }}: enter the name, use a language code such as "de", and make "From" no later than "To".</p>
+      }
+    }
+    <div>
+      <button type="button" class="button--quiet" id="add-name" (click)="addName()">Add a name</button>
+    </div>
+  </fieldset>
+
+  @if (serverError(); as message) {
+    <p class="error" role="alert">{{ message }}</p>
+  }
+
+  <div class="form-actions">
+    <button type="submit" [disabled]="saving()">
+      @if (saving()) {
+        Saving…
+      } @else if (placeId()) {
+        Save place
+      } @else {
+        Add place
+      }
+    </button>
+  </div>
+</form>

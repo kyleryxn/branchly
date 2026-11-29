@@ -1,0 +1,71 @@
+# Dependabot opens pull requests when Branchly's dependencies have new versions.
+# Docs: https://docs.github.com/code-security/dependabot/working-with-dependabot/dependabot-options-reference
+#
+# Minor and patch updates come grouped into one pull request per ecosystem each week, so they don't
+# flood the PR list. Major updates come one per pull request, since they're the ones that can break things.
+
+version: 2
+
+updates:
+  # Backend: the version catalog (gradle/libs.versions.toml), the plugins in settings.gradle.kts,
+  # and the Gradle wrapper.
+  - package-ecosystem: "gradle"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 10
+    groups:
+      gradle-minor-and-patch:
+        update-types:
+          - "minor"
+          - "patch"
+
+  # Frontend: package.json and package-lock.json.
+  - package-ecosystem: "npm"
+    directory: "/frontend"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 10
+    groups:
+      # Angular's packages must stay on the same version, so they always move together.
+      angular:
+        patterns:
+          - "@angular/*"
+          - "@angular-devkit/*"
+      npm-minor-and-patch:
+        update-types:
+          - "minor"
+          - "patch"
+    ignore:
+      # Angular majors need `ng update`, which also migrates the code; a version bump alone isn't enough.
+      - dependency-name: "@angular/*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@angular-devkit/*"
+        update-types: ["version-update:semver-major"]
+      # Each Angular version supports a narrow TypeScript range, so TypeScript moves with `ng update` too.
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+
+  # Local database image in compose.yml.
+  - package-ecosystem: "docker-compose"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    ignore:
+      # A new PostgreSQL major can't read the old major's data folder; upgrading takes a dump and restore.
+      - dependency-name: "postgres"
+        update-types: ["version-update:semver-major"]
+
+  # Actions used by the workflows in .github/workflows, once there are some.
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    groups:
+      github-actions:
+        patterns:
+          - "*"

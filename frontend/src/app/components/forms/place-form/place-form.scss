@@ -1,0 +1,19 @@
+// The host gets .card from the page; display: block lets its padding and border apply.
+:host {
+  display: block;
+}
+
+.hint {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: var(--font-size-small);
+}
+
+// The place picker takes the room the year fields leave; buttons sit on the fields' bottom edge.
+.place-row {
+  align-items: flex-end;
+}
+
+.place-row__place {
+  flex: 1 1 12rem;
+}

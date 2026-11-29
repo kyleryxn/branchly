@@ -1,0 +1,12 @@
+// Back link, heading, and any projected content, stacked with small gaps.
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-bottom: var(--space-6);
+}
+
+.back {
+  align-self: flex-start;
+  font-size: var(--font-size-small);
+}

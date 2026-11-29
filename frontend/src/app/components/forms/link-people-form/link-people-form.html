@@ -1,0 +1,44 @@
+<form class="stack" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  <h2>Link parent and child</h2>
+
+  <div class="cluster">
+    <div class="field">
+      <label for="parent">Parent</label>
+      <select id="parent" formControlName="parentId">
+        <option value="" disabled>Choose a person</option>
+        @for (person of people(); track person.id) {
+          <option [value]="person.id">{{ displayName(person) }}</option>
+        }
+      </select>
+    </div>
+    <div class="field">
+      <label for="child">Child</label>
+      <select id="child" formControlName="childId">
+        <option value="" disabled>Choose a person</option>
+        @for (person of people(); track person.id) {
+          <option [value]="person.id">{{ displayName(person) }}</option>
+        }
+      </select>
+    </div>
+  </div>
+
+  @if (form.touched && (form.controls.parentId.invalid || form.controls.childId.invalid)) {
+    <p class="error" role="alert">Choose both a parent and a child.</p>
+  } @else if (form.hasError('samePerson')) {
+    <p class="error" role="alert">A person can't be their own parent.</p>
+  }
+
+  @if (serverError(); as message) {
+    <p class="error" role="alert">{{ message }}</p>
+  }
+
+  <div class="form-actions">
+    <button type="submit" [disabled]="saving()">
+      @if (saving()) {
+        Linking…
+      } @else {
+        Link
+      }
+    </button>
+  </div>
+</form>

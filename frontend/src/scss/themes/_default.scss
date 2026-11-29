@@ -1,0 +1,49 @@
+// Design tokens: CSS custom properties built from the abstracts. Components use var(--…) and never
+// hard-code colours or sizes. Only the colours change between light and dark.
+@use 'abstracts/variables' as v;
+
+:root {
+  color-scheme: dark;
+
+  --font-title: #{v.$font-title};
+  --font-body: #{v.$font-body};
+  --font-heading: #{v.$font-heading};
+  --font-size-small: #{v.$font-size-small};
+
+  --space-1: #{v.$space-1};
+  --space-2: #{v.$space-2};
+  --space-3: #{v.$space-3};
+  --space-4: #{v.$space-4};
+  --space-6: #{v.$space-6};
+  --space-8: #{v.$space-8};
+
+  --radius: #{v.$radius};
+  --content-width: #{v.$content-width};
+
+  --color-bg: #{v.$gray-50};
+  --color-surface: #{v.$white};
+  --color-text: #{v.$gray-900};
+  --color-muted: #{v.$gray-600};
+  --color-border: #{v.$gray-200};
+  --color-brand: #{v.$green-400};
+  --color-accent: #{v.$green-700};
+  --color-accent-hover: #{v.$green-800};
+  --color-on-accent: #{v.$white};
+  --color-error: #{v.$red-700};
+  --color-focus: #{v.$focus-light};
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-bg: #{v.$gray-950};
+    --color-surface: #{v.$gray-850};
+    --color-text: #{v.$gray-300};
+    --color-muted: #{v.$gray-400};
+    --color-border: #{v.$gray-750};
+    --color-accent: #{v.$green-300};
+    --color-accent-hover: #{v.$green-200};
+    --color-on-accent: #{v.$green-950};
+    --color-error: #{v.$red-200};
+    --color-focus: #{v.$focus-dark};
+  }
+}

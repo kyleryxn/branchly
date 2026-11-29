@@ -1,0 +1,30 @@
+<form class="stack" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  <h2>Create a tree</h2>
+
+  <div class="field field--floating">
+    <input id="tree-name" type="text" formControlName="name" autocomplete="off" placeholder=" " />
+    <label for="tree-name">Name</label>
+    @if (form.controls.name.invalid && form.controls.name.touched) {
+      <p class="error" role="alert">Enter a name for the tree.</p>
+    }
+  </div>
+
+  <div class="field field--floating">
+    <textarea id="tree-description" formControlName="description" rows="3" placeholder=" "></textarea>
+    <label for="tree-description">Description (optional)</label>
+  </div>
+
+  @if (serverError(); as message) {
+    <p class="error" role="alert">{{ message }}</p>
+  }
+
+  <div class="form-actions">
+    <button type="submit" [disabled]="saving()">
+      @if (saving()) {
+        Creating…
+      } @else {
+        Create tree
+      }
+    </button>
+  </div>
+</form>

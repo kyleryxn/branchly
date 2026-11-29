@@ -1,0 +1,37 @@
+<app-page-header heading="People" backLink="/" backLabel="Open another tree" />
+
+@if (errorMessage(); as message) {
+  <p class="error" role="alert">{{ message }}</p>
+} @else if (graph.hasValue()) {
+  @let people = graph.value().people;
+  <div class="tree-layout">
+    <section class="card people-panel" aria-label="People in this tree">
+      @if (people.length === 0) {
+        <p class="empty">No people in this tree yet.</p>
+      } @else {
+        <ul class="people">
+          @for (person of people; track person.id) {
+            <li>
+              <span class="name">{{ displayName(person) }}</span>
+              @if (lifespan(person); as dates) {
+                <span class="dates">{{ dates }}</span>
+              }
+              @for (line of lifePlaces(person); track $index) {
+                <span class="places">{{ line }}</span>
+              }
+            </li>
+          }
+        </ul>
+      }
+    </section>
+
+    <aside class="stack forms-panel">
+      <app-add-person-form class="card" [treeId]="treeId()" (created)="refresh()" />
+      @if (people.length >= 2) {
+        <app-link-people-form class="card" [treeId]="treeId()" [people]="people" (created)="refresh()" />
+      }
+    </aside>
+  </div>
+} @else {
+  <p aria-live="polite">Loading…</p>
+}

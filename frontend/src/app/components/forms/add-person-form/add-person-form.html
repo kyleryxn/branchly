@@ -1,0 +1,106 @@
+<form class="stack" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  <h2>Add a person</h2>
+
+  <div class="cluster">
+    <div class="field field--floating">
+      <input id="given-name" type="text" formControlName="givenName" autocomplete="off" placeholder=" " />
+      <label for="given-name">Given name</label>
+    </div>
+    <div class="field field--floating">
+      <input id="surname" type="text" formControlName="surname" autocomplete="off" placeholder=" " />
+      <label for="surname">Surname</label>
+    </div>
+  </div>
+  @if (form.hasError('nameRequired') && form.touched) {
+    <p class="error" role="alert">Enter a given name, a surname, or both.</p>
+  }
+
+  <div class="field">
+    <label for="sex">Sex</label>
+    <select id="sex" formControlName="sex">
+      <option value="UNKNOWN">Unknown</option>
+      <option value="FEMALE">Female</option>
+      <option value="MALE">Male</option>
+    </select>
+  </div>
+
+  <fieldset class="stack">
+    <legend>Birth</legend>
+    <div class="cluster" formGroupName="birthDate">
+      <div class="field field--narrow">
+        <label for="birth-day">Day</label>
+        <select id="birth-day" formControlName="day">
+          <option [ngValue]="null" disabled>Day</option>
+          @for (day of days; track day) {
+            <option [ngValue]="day">{{ day }}</option>
+          }
+        </select>
+      </div>
+      <div class="field">
+        <label for="birth-month">Month</label>
+        <select id="birth-month" formControlName="month">
+          <option [ngValue]="null" disabled>Select birth month</option>
+          @for (month of months; track month; let i = $index) {
+            <option [ngValue]="i + 1">{{ month }}</option>
+          }
+        </select>
+      </div>
+      <div class="field field--narrow">
+        <label for="birth-year">Year</label>
+        <input id="birth-year" type="number" formControlName="year" min="1" max="9999" step="1" />
+      </div>
+    </div>
+    <app-place-picker formControlName="birthPlace" inputId="birth-place" label="Present-day place" />
+    <app-recorded-place-input formControlName="birthPlaceRecorded" inputId="birth-place-recorded" />
+  </fieldset>
+  @if (form.controls.birthDate.invalid && form.controls.birthDate.touched) {
+    <p class="error" role="alert">Birth date: a day needs a month, a month needs a year, and each part must be in range.</p>
+  }
+
+  <fieldset class="stack">
+    <legend>Death</legend>
+    <div class="cluster" formGroupName="deathDate">
+      <div class="field field--narrow">
+        <label for="death-day">Day</label>
+        <select id="death-day" formControlName="day">
+          <option [ngValue]="null" disabled>Day</option>
+          @for (day of days; track day) {
+            <option [ngValue]="day">{{ day }}</option>
+          }
+        </select>
+      </div>
+      <div class="field">
+        <label for="death-month">Month</label>
+        <select id="death-month" formControlName="month">
+          <option [ngValue]="null" disabled>Select death month</option>
+          @for (month of months; track month; let i = $index) {
+            <option [ngValue]="i + 1">{{ month }}</option>
+          }
+        </select>
+      </div>
+      <div class="field field--narrow">
+        <label for="death-year">Year</label>
+        <input id="death-year" type="number" formControlName="year" min="1" max="9999" step="1" />
+      </div>
+    </div>
+    <app-place-picker formControlName="deathPlace" inputId="death-place" label="Present-day place" />
+    <app-recorded-place-input formControlName="deathPlaceRecorded" inputId="death-place-recorded" />
+  </fieldset>
+  @if (form.controls.deathDate.invalid && form.controls.deathDate.touched) {
+    <p class="error" role="alert">Death date: a day needs a month, a month needs a year, and each part must be in range.</p>
+  }
+
+  @if (serverError(); as message) {
+    <p class="error" role="alert">{{ message }}</p>
+  }
+
+  <div class="form-actions">
+    <button type="submit" [disabled]="saving()">
+      @if (saving()) {
+        Adding…
+      } @else {
+        Add person
+      }
+    </button>
+  </div>
+</form>

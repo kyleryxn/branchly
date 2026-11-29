@@ -1,0 +1,56 @@
+<!-- The dropdown floats over what follows, so opening it doesn't push the rest of the form down. -->
+<div class="dropdown-anchor" (keydown.escape)="close(); $event.stopPropagation()">
+  <div class="field field--floating">
+    <input
+      [id]="inputId()"
+      type="text"
+      autocomplete="off"
+      maxlength="200"
+      placeholder=" "
+      [value]="text()"
+      [disabled]="disabled()"
+      (input)="type($any($event.target).value)"
+      (focus)="reopen()"
+      (blur)="markTouched()"
+    />
+    <label [attr.for]="inputId()">{{ label() }}</label>
+  </div>
+
+  @if (open() && query(); as query) {
+    <div class="dropdown stack">
+      @if (results(); as places) {
+        @if (places.length > 0) {
+          <ul class="dropdown__list" [attr.aria-label]="label() + ' GeoNames matches'">
+            @for (place of places; track place.geonameId) {
+              <li>
+                <button type="button" (click)="choose(place)">
+                  @if (place.matchedName; as oldName) {
+                    {{ oldName }} <span class="recorded-place__now">(now {{ place.formatted }})</span>
+                  } @else {
+                    {{ place.formatted }}
+                  }
+                  <span class="dropdown__tag">GeoNames</span>
+                </button>
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="dropdown__note" role="status">
+            GeoNames has no place that was ever called “{{ query }}”. What you typed is kept as is.
+          </p>
+        }
+      }
+      @if (error(); as message) {
+        <p class="error" role="alert">{{ message }}</p>
+      }
+      @if (results() === undefined) {
+        <div class="cluster">
+          <button type="button" class="button--quiet recorded-place__geonames" (click)="searchGeoNames()"
+                  [disabled]="disabled() || busy()">
+            Search GeoNames for places once called “{{ query }}”
+          </button>
+        </div>
+      }
+    </div>
+  }
+</div>
