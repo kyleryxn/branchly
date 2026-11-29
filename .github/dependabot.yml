@@ -3,6 +3,9 @@
 #
 # Minor and patch updates come grouped into one pull request per ecosystem each week, so they don't
 # flood the PR list. Major updates come one per pull request, since they're the ones that can break things.
+#
+# Commit messages follow docs/templates/git: "build(deps): bump ...", or "build(deps-dev): bump ..." for
+# npm devDependencies.
 
 version: 2
 
@@ -14,6 +17,9 @@ updates:
     schedule:
       interval: "weekly"
       day: "monday"
+    commit-message:
+      prefix: "build"
+      include: "scope"
     open-pull-requests-limit: 10
     groups:
       gradle-minor-and-patch:
@@ -27,6 +33,9 @@ updates:
     schedule:
       interval: "weekly"
       day: "monday"
+    commit-message:
+      prefix: "build"
+      include: "scope"
     open-pull-requests-limit: 10
     groups:
       # Angular's packages must stay on the same version, so they always move together.
@@ -54,17 +63,23 @@ updates:
     schedule:
       interval: "weekly"
       day: "monday"
+    commit-message:
+      prefix: "build"
+      include: "scope"
     ignore:
       # A new PostgreSQL major can't read the old major's data folder; upgrading takes a dump and restore.
       - dependency-name: "postgres"
         update-types: ["version-update:semver-major"]
 
-  # Actions used by the workflows in .github/workflows, once there are some.
+  # Actions used by the workflows in .github/workflows.
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
       interval: "weekly"
       day: "monday"
+    commit-message:
+      prefix: "build"
+      include: "scope"
     groups:
       github-actions:
         patterns:
