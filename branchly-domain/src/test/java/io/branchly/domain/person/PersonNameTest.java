@@ -2,6 +2,7 @@ package io.branchly.domain.person;
 
 import io.branchly.domain.tree.TreeID;
 import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.*;
 
@@ -110,7 +111,8 @@ class PersonNameTest {
         // Given: the parameters
 
         // When / Then
-        assertDoesNotThrow(() -> new Person(PersonID.newId(), TreeID.newId(), NAME, Sex.UNKNOWN, birth, null, death, null));
+        assertDoesNotThrow(() -> new Person(PersonID.newId(), TreeID.newId(), NAME, Sex.UNKNOWN,
+                new LifeEvent(birth, null), new LifeEvent(death, null)));
     }
 
     /**
@@ -127,7 +129,8 @@ class PersonNameTest {
 
         // When / Then
         assertThrows(IllegalArgumentException.class,
-                () -> new Person(PersonID.newId(), TreeID.newId(), NAME, Sex.UNKNOWN, birth, null, death, null));
+                () -> new Person(PersonID.newId(), TreeID.newId(), NAME, Sex.UNKNOWN,
+                        new LifeEvent(birth, null), new LifeEvent(death, null)));
     }
 
     /**
@@ -142,7 +145,20 @@ class PersonNameTest {
 
         // When / Then
         assertThrows(NullPointerException.class,
-                () -> new Person(PersonID.newId(), TreeID.newId(), NAME, sex, null, null, null, null));
+                () -> new Person(PersonID.newId(), TreeID.newId(), NAME, sex, null, null));
+    }
+
+    /**
+     * A person with no birth or death given has both as {@link LifeEvent#UNKNOWN}, never {@code null}.
+     */
+    @Test
+    void givenNoEvents_whenCreatingPerson_thenBirthAndDeathAreUnknown() {
+        // Given / When
+        var person = new Person(PersonID.newId(), TreeID.newId(), NAME, Sex.UNKNOWN, null, null);
+
+        // Then
+        assertSame(LifeEvent.UNKNOWN, person.birth());
+        assertSame(LifeEvent.UNKNOWN, person.death());
     }
 
 }

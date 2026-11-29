@@ -1,7 +1,9 @@
 package io.branchly.persistence.person;
 
-import io.branchly.domain.person.*;
-import io.branchly.domain.place.PlaceID;
+import io.branchly.domain.person.Person;
+import io.branchly.domain.person.PersonID;
+import io.branchly.domain.person.PersonName;
+import io.branchly.domain.person.Sex;
 import io.branchly.domain.tree.TreeID;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
@@ -31,22 +33,26 @@ public class PersonJpaEntity {
     @Column(nullable = false)
     private Sex sex;
 
-    private Integer birthYear;
-    private Integer birthMonth;
-    private Integer birthDay;
-    private UUID birthPlaceId;
-    private String birthPlaceText;
-    private String birthPlaceRecorded;
-    private Integer deathYear;
-    private Integer deathMonth;
-    private Integer deathDay;
-    private UUID deathPlaceId;
-    private String deathPlaceText;
-    private String deathPlaceRecorded;
+    @Embedded
+    @AttributeOverride(name = "year", column = @Column(name = "birth_year"))
+    @AttributeOverride(name = "month", column = @Column(name = "birth_month"))
+    @AttributeOverride(name = "day", column = @Column(name = "birth_day"))
+    @AttributeOverride(name = "placeId", column = @Column(name = "birth_place_id"))
+    @AttributeOverride(name = "placeText", column = @Column(name = "birth_place_text"))
+    @AttributeOverride(name = "placeRecorded", column = @Column(name = "birth_place_recorded"))
+    private LifeEventEmbeddable birth;
+
+    @Embedded
+    @AttributeOverride(name = "year", column = @Column(name = "death_year"))
+    @AttributeOverride(name = "month", column = @Column(name = "death_month"))
+    @AttributeOverride(name = "day", column = @Column(name = "death_day"))
+    @AttributeOverride(name = "placeId", column = @Column(name = "death_place_id"))
+    @AttributeOverride(name = "placeText", column = @Column(name = "death_place_text"))
+    @AttributeOverride(name = "placeRecorded", column = @Column(name = "death_place_recorded"))
+    private LifeEventEmbeddable death;
 
     /**
-     * Copies a domain person into a new entity, splitting each partial date into year, month,
-     * and day columns, and each place into its ID, typed, and recorded columns.
+     * Copies a domain person into a new entity.
      *
      * @param person the domain person
      * @return an entity ready to persist
@@ -59,30 +65,8 @@ public class PersonJpaEntity {
         entity.givenName = person.name().givenName();
         entity.surname = person.name().surname();
         entity.sex = person.sex();
-
-        if (person.birthDate() != null) {
-            entity.birthYear = person.birthDate().year();
-            entity.birthMonth = person.birthDate().month();
-            entity.birthDay = person.birthDate().day();
-        }
-
-        if (person.deathDate() != null) {
-            entity.deathYear = person.deathDate().year();
-            entity.deathMonth = person.deathDate().month();
-            entity.deathDay = person.deathDate().day();
-        }
-
-        if (person.birthPlace() != null) {
-            entity.birthPlaceId = idOf(person.birthPlace().placeId());
-            entity.birthPlaceText = person.birthPlace().text();
-            entity.birthPlaceRecorded = person.birthPlace().recorded();
-        }
-
-        if (person.deathPlace() != null) {
-            entity.deathPlaceId = idOf(person.deathPlace().placeId());
-            entity.deathPlaceText = person.deathPlace().text();
-            entity.deathPlaceRecorded = person.deathPlace().recorded();
-        }
+        entity.birth = LifeEventEmbeddable.fromDomain(person.birth());
+        entity.death = LifeEventEmbeddable.fromDomain(person.death());
 
         return entity;
     }
@@ -98,48 +82,8 @@ public class PersonJpaEntity {
                 new TreeID(treeId),
                 new PersonName(givenName, surname),
                 sex,
-                toPartialDate(birthYear, birthMonth, birthDay),
-                toEventPlace(birthPlaceId, birthPlaceText, birthPlaceRecorded),
-                toPartialDate(deathYear, deathMonth, deathDay),
-                toEventPlace(deathPlaceId, deathPlaceText, deathPlaceRecorded));
-    }
-
-    /**
-     * Reassembles a partial date from its columns.
-     *
-     * @param year  the year column, or {@code null}
-     * @param month the month column, or {@code null}
-     * @param day   the day column, or {@code null}
-     * @return the partial date, or {@code null} if no year was stored
-     */
-    private static PartialDate toPartialDate(Integer year, Integer month, Integer day) {
-        return year == null ? null : new PartialDate(year, month, day);
-    }
-
-    /**
-     * Unwraps an optional place ID for its column.
-     *
-     * @param placeId the place ID, or {@code null}
-     * @return the UUID, or {@code null} if {@code placeId} is null
-     */
-    private static UUID idOf(PlaceID placeId) {
-        return placeId == null ? null : placeId.id();
-    }
-
-    /**
-     * Reassembles an event place from its three columns.
-     *
-     * @param id       the present-day place ID column, or {@code null}
-     * @param text     the present-day typed text column, or {@code null}
-     * @param recorded the as-recorded text column, or {@code null}
-     * @return the event place, or {@code null} if nothing was stored
-     */
-    private static EventPlace toEventPlace(UUID id, String text, String recorded) {
-        if (id == null && text == null && recorded == null) {
-            return null;
-        }
-
-        return new EventPlace(id == null ? null : new PlaceID(id), text, recorded);
+                LifeEventEmbeddable.toDomain(birth),
+                LifeEventEmbeddable.toDomain(death));
     }
 
 }

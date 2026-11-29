@@ -217,7 +217,7 @@ class AddParentChildUseCaseTest extends BaseMockitoTest {
      * @param tree the tree the person belongs to
      */
     private void givenPerson(PersonID id, TreeID tree) {
-        Person person = new Person(id, tree, new PersonName("Pat", null), Sex.UNKNOWN, null, null, null, null);
+        var person = new Person(id, tree, new PersonName("Pat", null), Sex.UNKNOWN, null, null);
         when(peopleMock.findById(id)).thenReturn(Optional.of(person));
     }
 

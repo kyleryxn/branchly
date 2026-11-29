@@ -20,33 +20,28 @@ public class Person {
 
     private PersonName name;
     private Sex sex;
-    private PartialDate birthDate;
-    private EventPlace birthPlace;
-    private PartialDate deathDate;
-    private EventPlace deathPlace;
+    private LifeEvent birth;
+    private LifeEvent death;
 
     /**
      * Creates a person record in one tree.
      *
-     * @param personID     the person's identifier
-     * @param treeId       the tree this record belongs to; never changes
-     * @param name         the person's name
-     * @param sex          the recorded sex; use {@link Sex#UNKNOWN} if not known
-     * @param birthDate    the birth date, or {@code null} if unknown
-     * @param birthPlace   where the person was born, or {@code null} if unknown
-     * @param deathDate    the death date, or {@code null} if unknown or still living
-     * @param deathPlace   where the person died, or {@code null} if unknown or still living
+     * @param personID the person's identifier
+     * @param treeId   the tree this record belongs to; never changes
+     * @param name     the person's name
+     * @param sex      the recorded sex; use {@link Sex#UNKNOWN} if not known
+     * @param birth    when and where the person was born; {@code null} means {@link LifeEvent#UNKNOWN}
+     * @param death    when and where the person died; {@code null} means {@link LifeEvent#UNKNOWN}, as for
+     *                 someone still living
      * @throws NullPointerException     if {@code personID}, {@code treeId}, {@code name}, or {@code sex} is null
      * @throws IllegalArgumentException if birth is definitely after death
      */
-    public Person(PersonID personID, TreeID treeId, PersonName name, Sex sex,
-                  PartialDate birthDate, EventPlace birthPlace, PartialDate deathDate, EventPlace deathPlace) {
+    public Person(PersonID personID, TreeID treeId, PersonName name, Sex sex, LifeEvent birth, LifeEvent death) {
         this.personID = Objects.requireNonNull(personID, "Person ID must not be null");
         this.treeId = Objects.requireNonNull(treeId, "Tree ID must not be null");
         this.name = Objects.requireNonNull(name, "Name must not be null");
         this.sex = Objects.requireNonNull(sex, "Sex must not be null; use Sex.UNKNOWN if it isn't known");
-        updateLifeDates(birthDate, deathDate);
-        updateLifePlaces(birthPlace, deathPlace);
+        updateLifeEvents(birth, death);
     }
 
     /**
@@ -62,7 +57,7 @@ public class Person {
     /**
      * Changes the person's recorded sex, for example when a new source is found.
      *
-     * @param newSex the new relationshipID; use {@link Sex#UNKNOWN} if not known
+     * @param newSex the new sex; use {@link Sex#UNKNOWN} if not known
      * @throws NullPointerException if {@code newSex} is null
      */
     public void updateSex(Sex newSex) {
@@ -70,34 +65,27 @@ public class Person {
     }
 
     /**
-     * Replaces both life dates, checking them against each other.
+     * Replaces the birth and the death, checking their dates against each other.
      *
      * <p>Dates are compared as ranges, so a birth in 1890 and a death in March 1890 are allowed.
      * Only a birth whose earliest possible day falls after death's latest possible day is rejected.
+     * Places can't contradict each other, so they aren't checked.
      *
-     * @param birth the birth date, or {@code null} if unknown
-     * @param death the death date, or {@code null} if unknown or still living
+     * @param newBirth when and where the person was born; {@code null} means {@link LifeEvent#UNKNOWN}
+     * @param newDeath when and where the person died; {@code null} means {@link LifeEvent#UNKNOWN}
      * @throws IllegalArgumentException if birth is definitely after death
      */
-    public void updateLifeDates(PartialDate birth, PartialDate death) {
-        if (birth != null && death != null && birth.earliest().isAfter(death.latest())) {
-            throw new IllegalArgumentException("Birth (no earlier than " + birth.earliest()
-                + ") is after death (no later than " + death.latest() + ")");
+    public void updateLifeEvents(LifeEvent newBirth, LifeEvent newDeath) {
+        LifeEvent birthOrUnknown = LifeEvent.orUnknown(newBirth);
+        LifeEvent deathOrUnknown = LifeEvent.orUnknown(newDeath);
+
+        if (birthOrUnknown.isDefinitelyAfter(deathOrUnknown)) {
+            throw new IllegalArgumentException("Birth (no earlier than " + birthOrUnknown.date().earliest()
+                + ") is after death (no later than " + deathOrUnknown.date().latest() + ")");
         }
 
-        this.birthDate = birth;
-        this.deathDate = death;
-    }
-
-    /**
-     * Replaces both life places. Unlike dates, places can't contradict each other, so nothing is checked.
-     *
-     * @param birth where the person was born, or {@code null} if unknown
-     * @param death where the person died, or {@code null} if unknown or still living
-     */
-    public void updateLifePlaces(EventPlace birth, EventPlace death) {
-        this.birthPlace = birth;
-        this.deathPlace = death;
+        this.birth = birthOrUnknown;
+        this.death = deathOrUnknown;
     }
 
 }

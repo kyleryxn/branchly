@@ -16,28 +16,41 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 class PersonJpaEntityTest {
 
     /**
-     * Linked places, typed places, and unknown places all survive the trip to the entity and back.
+     * Births and deaths with every kind of place, with or without a date, survive the trip to the entity
+     * and back; an event with nothing known comes back as {@link LifeEvent#UNKNOWN}.
      *
      * @param birthKind how the birth place is known: LINKED, TYPED, RECORDED, LINKED_RECORDED, or NONE
+     * @param birthYear the birth year, or empty if unknown
      * @param deathKind how the death place is known: LINKED, TYPED, RECORDED, LINKED_RECORDED, or NONE
+     * @param deathYear the death year, or empty if unknown
      */
-    @ParameterizedTest(name = "Birth place {0}, death place {1}")
-    @CsvSource({"LINKED, LINKED", "LINKED, TYPED", "TYPED, NONE", "NONE, LINKED", "RECORDED, LINKED_RECORDED",
-            "LINKED_RECORDED, RECORDED", "NONE, NONE"})
-    void givenPersonWithPlaces_whenConvertingToEntityAndBack_thenPlacesAreKept(String birthKind,
-                                                                              String deathKind) {
+    @ParameterizedTest(name = "Birth {0} {1}, death {2} {3}")
+    @CsvSource({"LINKED, 1862, LINKED, 1930", "LINKED, , TYPED, 1930", "TYPED, 1862, NONE, ", "NONE, 1862, LINKED, ",
+            "RECORDED, , LINKED_RECORDED, 1930", "LINKED_RECORDED, 1862, RECORDED, ", "NONE, , NONE, "})
+    void givenPersonWithEvents_whenConvertingToEntityAndBack_thenEventsAreKept(String birthKind, Integer birthYear,
+                                                                              String deathKind, Integer deathYear) {
         // Given
-        EventPlace birthPlace = place(birthKind, "Menites, Andros");
-        EventPlace deathPlace = place(deathKind, "Sibiu");
+        LifeEvent birth = new LifeEvent(date(birthYear), place(birthKind, "Menites, Andros"));
+        LifeEvent death = new LifeEvent(date(deathYear), place(deathKind, "Sibiu"));
         var person = new Person(PersonID.newId(), TreeID.newId(), new PersonName("Alex", null), Sex.UNKNOWN,
-                new PartialDate(1890, null, null), birthPlace, null, deathPlace);
+                birth, death);
 
         // When
         Person roundTripped = PersonJpaEntity.fromDomain(person).toDomain();
 
         // Then
-        assertEquals(birthPlace, roundTripped.birthPlace());
-        assertEquals(deathPlace, roundTripped.deathPlace());
+        assertEquals(birth, roundTripped.birth());
+        assertEquals(death, roundTripped.death());
+    }
+
+    /**
+     * Builds a date in June of the given year.
+     *
+     * @param year the year, or {@code null}
+     * @return the date, or {@code null} if {@code year} is null
+     */
+    private static PartialDate date(Integer year) {
+        return year == null ? null : new PartialDate(year, 6, null);
     }
 
     /**

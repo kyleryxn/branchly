@@ -1,10 +1,10 @@
 package io.branchly.application.person;
 
-import io.branchly.domain.person.EventPlace;
-import io.branchly.domain.person.Person;
-import io.branchly.domain.person.PersonName;
-import io.branchly.domain.person.Sex;
-import io.branchly.domain.place.*;
+import io.branchly.domain.person.*;
+import io.branchly.domain.place.Place;
+import io.branchly.domain.place.PlaceID;
+import io.branchly.domain.place.PlaceName;
+import io.branchly.domain.place.PlaceType;
 import io.branchly.domain.port.FamilyTreeRepository;
 import io.branchly.domain.port.PersonRepository;
 import io.branchly.domain.port.PlaceRepository;
@@ -75,8 +75,8 @@ class CreatePersonUseCaseTest extends BaseMockitoTest {
         Person saved = useCaseSUT.handle(command(EventPlace.linked(andros.id()), EventPlace.linked(andros.id())));
 
         // Then
-        assertEquals(EventPlace.linked(andros.id()), saved.birthPlace());
-        assertEquals(EventPlace.linked(andros.id()), saved.deathPlace());
+        assertEquals(EventPlace.linked(andros.id()), saved.birth().place());
+        assertEquals(EventPlace.linked(andros.id()), saved.death().place());
     }
 
     /**
@@ -94,8 +94,8 @@ class CreatePersonUseCaseTest extends BaseMockitoTest {
         Person saved = useCaseSUT.handle(command(birth, death));
 
         // Then
-        assertEquals(birth, saved.birthPlace());
-        assertEquals(death, saved.deathPlace());
+        assertEquals(birth, saved.birth().place());
+        assertEquals(death, saved.death().place());
         verifyNoInteractions(placesMock);
     }
 
@@ -143,11 +143,11 @@ class CreatePersonUseCaseTest extends BaseMockitoTest {
      *
      * @param birthPlace the birth place, or {@code null}
      * @param deathPlace the death place, or {@code null}
-     * @return the command
+     * @return the command, with no dates
      */
     private CreatePersonCommand command(EventPlace birthPlace, EventPlace deathPlace) {
-        return new CreatePersonCommand(treeId, new PersonName("Alex", null), Sex.UNKNOWN, null, birthPlace, null,
-                deathPlace);
+        return new CreatePersonCommand(treeId, new PersonName("Alex", null), Sex.UNKNOWN,
+                new LifeEvent(null, birthPlace), new LifeEvent(null, deathPlace));
     }
 
 }

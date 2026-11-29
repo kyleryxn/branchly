@@ -1,7 +1,7 @@
 package io.branchly.api.person;
 
 import io.branchly.domain.person.EventPlace;
-import io.branchly.domain.person.PartialDate;
+import io.branchly.domain.person.LifeEvent;
 import io.branchly.domain.place.Place;
 import io.branchly.domain.place.PlaceID;
 import io.branchly.domain.place.PlaceUtil;
@@ -21,14 +21,15 @@ import java.util.UUID;
 public record PersonPlaceResponse(UUID id, String current, String historical) {
 
     /**
-     * Builds the response form of an event's place.
+     * Builds the response form of an event's place. The event's year picks how a linked place read then.
      *
-     * @param eventPlace the place, or {@code null} if unknown
-     * @param date       the event's date, or {@code null} if unknown
-     * @param places     every place, by ID
-     * @return the response DTO, or {@code null} if {@code eventPlace} is null
+     * @param event  the event
+     * @param places every place, by ID
+     * @return the response DTO, or {@code null} if the event's place is unknown
      */
-    static PersonPlaceResponse from(EventPlace eventPlace, PartialDate date, Map<PlaceID, Place> places) {
+    static PersonPlaceResponse from(LifeEvent event, Map<PlaceID, Place> places) {
+        EventPlace eventPlace = event.place();
+
         if (eventPlace == null) {
             return null;
         }
@@ -39,13 +40,12 @@ public record PersonPlaceResponse(UUID id, String current, String historical) {
 
         if (eventPlace.isLinked()) {
             Place place = places.get(eventPlace.placeId());
-            Integer year = date == null ? null : date.year();
 
             id = eventPlace.placeId().id();
             current = PlaceUtil.format(place, null, places);
 
             if (historical == null) {
-                historical = PlaceUtil.formatHistorical(place, year, places);
+                historical = PlaceUtil.formatHistorical(place, event.year(), places);
             }
         }
 

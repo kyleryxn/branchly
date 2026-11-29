@@ -1,9 +1,9 @@
 package io.branchly.api.person;
 
 import io.branchly.domain.person.Person;
+import io.branchly.domain.person.Sex;
 import io.branchly.domain.place.Place;
 import io.branchly.domain.place.PlaceID;
-import io.branchly.domain.person.Sex;
 
 import java.util.Map;
 import java.util.UUID;
@@ -44,10 +44,10 @@ public record PersonResponse(
                 person.name().givenName(),
                 person.name().surname(),
                 person.sex(),
-                PartialDateResponse.from(person.birthDate()),
-                PersonPlaceResponse.from(person.birthPlace(), person.birthDate(), places),
-                PartialDateResponse.from(person.deathDate()),
-                PersonPlaceResponse.from(person.deathPlace(), person.deathDate(), places));
+                PartialDateResponse.from(person.birth().date()),
+                PersonPlaceResponse.from(person.birth(), places),
+                PartialDateResponse.from(person.death().date()),
+                PersonPlaceResponse.from(person.death(), places));
     }
 
 }

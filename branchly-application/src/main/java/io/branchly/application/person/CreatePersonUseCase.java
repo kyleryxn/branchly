@@ -1,8 +1,9 @@
 package io.branchly.application.person;
 
+import io.branchly.domain.person.EventPlace;
+import io.branchly.domain.person.LifeEvent;
 import io.branchly.domain.person.Person;
 import io.branchly.domain.person.PersonID;
-import io.branchly.domain.person.EventPlace;
 import io.branchly.domain.port.FamilyTreeRepository;
 import io.branchly.domain.port.PersonRepository;
 import io.branchly.domain.port.PlaceRepository;
@@ -45,29 +46,30 @@ public class CreatePersonUseCase {
             throw new NoSuchElementException("Tree " + command.treeId().id() + " not found.");
         }
 
-        requirePlaceExists(command.birthPlace());
-        requirePlaceExists(command.deathPlace());
+        requirePlaceExists(command.birth());
+        requirePlaceExists(command.death());
 
         Person person = new Person(
                 PersonID.newId(),
                 command.treeId(),
                 command.name(),
                 command.sex(),
-                command.birthDate(),
-                command.birthPlace(),
-                command.deathDate(),
-                command.deathPlace());
+                command.birth(),
+                command.death());
 
         return people.save(person);
     }
 
     /**
-     * Checks that an optional linked place exists. Typed places aren't in the gazetteer, so there's nothing to check.
+     * Checks that an event's linked place exists. Typed and recorded places aren't in the gazetteer, so
+     * there's nothing to check for them.
      *
-     * @param place the place, or {@code null} if unknown
+     * @param event the event, or {@code null} if unknown
      * @throws IllegalArgumentException if the place is linked but no such place exists
      */
-    private void requirePlaceExists(EventPlace place) {
+    private void requirePlaceExists(LifeEvent event) {
+        EventPlace place = LifeEvent.orUnknown(event).place();
+
         if (place == null || !place.isLinked()) {
             return;
         }
