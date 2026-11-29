@@ -43,3 +43,8 @@ $red-700: #b3261e;
 // Derived at compile time: Sass can do colour maths that var() can't.
 $focus-light: color.change($green-700, $alpha: 0.4);
 $focus-dark: color.change($green-300, $alpha: 0.4);
+
+// Sex colors
+$male: #007BFF;
+$female: #FF69B4;
+$unknown: #808080;

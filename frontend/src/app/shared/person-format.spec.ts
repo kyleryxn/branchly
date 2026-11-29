@@ -1,4 +1,5 @@
-import { displayName, formatEventPlace, formatPartialDate, lifePlaces, lifespan } from './person-format';
+import { faMars, faQuestion, faVenus } from '@fortawesome/free-solid-svg-icons';
+import { displayName, genderIcon, formatEventPlace, formatPartialDate, lifePlaces, lifespan } from './person-format';
 import { PersonDto } from '../api/tree-graph.model';
 
 /**
@@ -22,6 +23,24 @@ describe('displayName', () => {
 
   it('Shows "Unknown name" when both names are missing', () => {
     expect(displayName(person())).toBe('Unknown name');
+  });
+
+  it('Leaves out a blank given name', () => {
+    expect(displayName(person({ givenName: '  ', surname: 'Example' }))).toBe('Example');
+  });
+
+  it('Shows "Unknown name" when both names are blank', () => {
+    expect(displayName(person({ givenName: ' ', surname: '' }))).toBe('Unknown name');
+  });
+});
+
+describe('genderIcon', () => {
+  it.each([
+    ['MALE', faMars],
+    ['FEMALE', faVenus],
+    ['UNKNOWN', faQuestion],
+  ] as const)('Shows %s as the %O icon', (sex, icon) => {
+    expect(genderIcon(person({ sex }))).toBe(icon);
   });
 });
 

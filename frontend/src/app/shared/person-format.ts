@@ -1,3 +1,5 @@
+import { IconDefinition } from '@fortawesome/angular-fontawesome';
+import { faMars, faQuestion, faVenus } from '@fortawesome/free-solid-svg-icons';
 import { PartialDateDto, PersonDto, PersonPlaceDto } from '../api/tree-graph.model';
 
 /** Month abbreviations, January first, as used in genealogy records. */
@@ -11,7 +13,7 @@ const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', '
  */
 export function displayName(person: PersonDto): string {
   const name = [person.givenName, person.surname]
-    .filter((part) => part !== undefined && part.trim() !== ' ')
+    .filter((part) => part !== undefined && part.trim() !== '')
     .join(' ');
 
   if (name === '') {
@@ -19,6 +21,26 @@ export function displayName(person: PersonDto): string {
   }
 
   return name;
+}
+
+/**
+ * Picks the Font Awesome icon shown next to a person's name for their sex.
+ *
+ * @param person the person
+ * @returns the Mars symbol for male, the Venus symbol for female, or a question mark when unknown
+ * @throws Error if the sex isn't one the API sends
+ */
+export function genderIcon(person: PersonDto): IconDefinition {
+  switch (person.sex) {
+    case 'MALE':
+      return faMars;
+    case 'FEMALE':
+      return faVenus;
+    case 'UNKNOWN':
+      return faQuestion;
+    default:
+      throw new Error(`Unknown gender: ${person.sex}`);
+  }
 }
 
 /**

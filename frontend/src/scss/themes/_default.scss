@@ -31,6 +31,10 @@
   --color-on-accent: #{v.$white};
   --color-error: #{v.$red-700};
   --color-focus: #{v.$focus-light};
+
+  --color-sex-male: #{v.$male};
+  --color-sex-female: #{v.$female};
+  --color-sex-unknown: #{v.$unknown};
 }
 
 @media (prefers-color-scheme: dark) {

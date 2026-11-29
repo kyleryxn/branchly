@@ -24,6 +24,8 @@
     "@fontsource/jim-nightshade": "^5.3.0",
     "@fontsource/new-rocker": "^5.3.0",
     "@fontsource/playfair-display": "^5.3.0",
+    "@fortawesome/angular-fontawesome": "^5.1.0",
+    "@fortawesome/free-solid-svg-icons": "^7.3.1",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0"
   },

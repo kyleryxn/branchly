@@ -20,7 +20,7 @@
   padding: 0;
   list-style: none;
 
-  // Name on the left, dates pushed to the right; on a narrow card the dates wrap under the name.
+  // Name and sex on the left, dates pushed to the right; on a narrow card the dates wrap under the name.
   li {
     display: flex;
     flex-wrap: wrap;
@@ -36,8 +36,33 @@
   }
 }
 
+// The name with its sex marker just after it, kept together as one item of the row.
+.who {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+
 .name {
   font-weight: 600;
+}
+
+.gender {
+  // A little bigger than the name; line-height 1 keeps the bigger emoji from making the row taller.
+  font-size: 1.1em;
+  line-height: 1;
+
+  &.male {
+    color: var(--color-sex-male);
+  }
+
+  &.female {
+    color: var(--color-sex-female);
+  }
+
+  &.unknown {
+    color: var(--color-sex-unknown);
+  }
 }
 
 .dates {

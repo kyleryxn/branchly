@@ -3,13 +3,14 @@ import { PageHeader } from '../../components/page-header/page-header';
 import { TreeGraphApi } from '../../api/tree-graph.api';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { HttpErrorResponse } from '@angular/common/http';
-import { displayName, lifePlaces, lifespan } from '../../shared/person-format';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { displayName, genderIcon, lifePlaces, lifespan } from '../../shared/person-format';
 import { AddPersonForm } from '../../components/forms/add-person-form/add-person-form';
 import { LinkPeopleForm } from '../../components/forms/link-people-form/link-people-form';
 
 /** Shows the people in one tree, loaded from the graph endpoint. */
 @Component({
-  imports: [PageHeader, AddPersonForm, LinkPeopleForm],
+  imports: [PageHeader, AddPersonForm, LinkPeopleForm, FaIconComponent],
   selector: 'app-tree-page',
   styleUrl: './tree-page.scss',
   templateUrl: './tree-page.html',
@@ -18,6 +19,7 @@ export class TreePage {
   private readonly api = inject(TreeGraphApi);
 
   protected readonly displayName = displayName;
+  protected readonly genderIcon = genderIcon;
   protected readonly lifespan = lifespan;
   protected readonly lifePlaces = lifePlaces;
 
