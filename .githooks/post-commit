@@ -1,0 +1,18 @@
+#!/bin/sh
+# Rebuilds CHANGELOG.md's [Unreleased] section after each commit, so it lists the commit just made.
+# The file is only changed in the working tree; it goes in with whichever commit you stage it in.
+#
+# It waits while a rebase, cherry-pick or revert is still going: changing the file between their
+# steps could stop the next one. post-rewrite catches up when a rebase finishes.
+#
+# Installed by ./gradlew setupGit, along with post-merge and post-rewrite, which do the same after a
+# pull, merge, rebase or amend.
+
+for state in rebase-merge rebase-apply sequencer CHERRY_PICK_HEAD REVERT_HEAD; do
+    if [ -e "$(git rev-parse --git-path "$state")" ]; then
+        exit 0
+    fi
+done
+
+python3 scripts/update_changelog.py --quiet || echo "post-commit: CHANGELOG.md wasn't updated." >&2
+exit 0

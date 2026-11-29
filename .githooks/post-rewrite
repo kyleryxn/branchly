@@ -1,0 +1,6 @@
+#!/bin/sh
+# Rebuilds CHANGELOG.md's [Unreleased] section after a rebase or amend gives commits new hashes.
+# See post-commit.
+
+python3 scripts/update_changelog.py --quiet || echo "post-rewrite: CHANGELOG.md wasn't updated." >&2
+exit 0

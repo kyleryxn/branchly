@@ -39,6 +39,8 @@ It changes only this clone's `.git/config`:
   has an empty summary, ends with a period, or runs past 72 characters. Merge, revert and fixup
   messages that Git writes are let through. Skip the check for one commit with
   `git commit --no-verify`.
+- The `post-commit`, `post-merge` and `post-rewrite` hooks rebuild the `[Unreleased]` section of
+  `CHANGELOG.md` (see [The changelog](#the-changelog)).
 
 Adding a template here adds its alias the next time you run `setupGit`, and the hook picks up the
 new type straight away.
@@ -77,3 +79,28 @@ A short commit can skip the editor; the hook still checks it:
 ```sh
 git commit -m "fix(api): reject unknown places"
 ```
+
+## The changelog
+
+After every commit, pull, merge, rebase and amend, a hook runs `scripts/update_changelog.py`, which
+rebuilds the `[Unreleased]` section of `CHANGELOG.md` from the commits since the last `v*` tag:
+
+| Commit type | Changelog heading |
+|---|---|
+| `feat` | Added |
+| `perf`, `revert` | Changed |
+| `fix` | Fixed |
+| anything marked breaking (`feat!:` or a `BREAKING CHANGE:` footer) | its own heading, or Changed |
+
+Other types are left out, since users don't notice them. The hook only changes the file in your
+working tree, so the update goes in with the next commit you stage it in; the hook can't add it to
+the commit that triggered it, because that commit's hash is in the entry. The section is rebuilt
+from scratch each time, so edit commit messages rather than the section itself. Released sections
+are never touched.
+
+If a rebase or merge stops on a conflict in `CHANGELOG.md`, it doesn't matter which side you keep:
+`git checkout --ours CHANGELOG.md`, `git add` it and continue, and the hook rebuilds the section
+once the rebase or merge is done.
+
+To release, run `scripts/update_changelog.py --release 1.2.0`, commit the result, then tag that
+commit `v1.2.0`. The next run starts from the tag.

@@ -1,2 +1,5 @@
 # Hooks are shell scripts; Windows line endings would break them.
 .githooks/* text eol=lf
+
+# The changelog script runs from the hooks; a Windows line ending would break its first line.
+scripts/*.py text eol=lf

@@ -1,0 +1,6 @@
+#!/bin/sh
+# Rebuilds CHANGELOG.md's [Unreleased] section after a pull or merge brings in new commits.
+# See post-commit.
+
+python3 scripts/update_changelog.py --quiet || echo "post-merge: CHANGELOG.md wasn't updated." >&2
+exit 0

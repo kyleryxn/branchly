@@ -16,7 +16,8 @@ import kotlin.io.path.nameWithoutExtension
  * - `commit.template` opens every `git commit` with the general template, `commit.txt`;
  * - one alias per type template, so `git feat` opens the editor with `feat: ` already typed;
  * - `core.hooksPath` points at the repository's hooks: `prepare-commit-msg` fills in the type and scope
- *   it can guess, and `commit-msg` checks the subject line.
+ *   it can guess, `commit-msg` checks the subject line, and `post-commit`, `post-merge` and
+ *   `post-rewrite` rebuild the changelog's Unreleased section.
  *
  * It only changes this clone's `.git/config`, so running it again is harmless.
  */
@@ -64,6 +65,7 @@ abstract class SetupGit @Inject constructor(private val exec: ExecOperations) : 
         logger.lifecycle("  git <type>       opens that type's template: ${types.joinToString(", ")}")
         logger.lifecycle("  hooks            fill in the type and scope from the staged files and branch,")
         logger.lifecycle("                   then check the subject line (skip the check once with --no-verify)")
+        logger.lifecycle("  changelog        CHANGELOG.md's [Unreleased] is rebuilt after each commit, pull and rebase")
     }
 
     /**
