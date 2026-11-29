@@ -1,0 +1,29 @@
+
+
+# Why is this change needed?
+
+# Footer (optional): Closes #123
+
+# ------------------------------------------------------------------------
+# Types:
+#   feat      A new feature for the user
+#   fix       A bug fix
+#   docs      Documentation only: README, guides, Javadoc, comments
+#   style     Formatting only, no change in behavior: whitespace, imports, line endings
+#   refactor  Restructures code without changing behavior
+#   perf      Makes something faster or lighter
+#   test      Adds or fixes tests, with no change to production code
+#   build     The build or dependencies: Gradle, build-logic, npm, Docker
+#   ci        CI and automation: GitHub workflows, Dependabot
+#   chore     Upkeep that fits no other type: .gitignore, editor settings, cleanup
+#   revert    Undoes an earlier commit (git revert writes this one)
+# ------------------------------------------------------------------------
+# Subject: <type>(<scope>): <summary>
+#   - Scope is optional: domain, application, api, persistence, geonames, app, test-support, frontend, build-logic, deps
+#   - Imperative mood ("add", not "added"), lower case, no period.
+#   - 50 characters or fewer, 72 at most.
+#   - Breaking change: put ! before the colon, as in feat(api)!: ...
+# Body: leave one blank line after the subject. Wrap at 72 characters.
+#   Explain what changed and why, not how; the diff shows how.
+# Footer: Closes #123 / Refs #123 / BREAKING CHANGE: <what breaks>
+# Lines starting with # are left out of the commit.

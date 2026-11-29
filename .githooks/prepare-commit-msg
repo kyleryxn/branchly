@@ -1,0 +1,163 @@
+#!/bin/sh
+# Fills in the commit subject's type and scope before the editor opens, guessed from the staged files
+# and the branch name. Only the summary is left to type.
+#
+#   Type:  from the files, if they're all one kind: only docs -> docs, only .github -> ci, only tests ->
+#          test, only build files -> build, only dependency files -> build(deps). Otherwise from a branch
+#          named <type>/..., such as feat/42-person-timeline. Otherwise left blank.
+#   Scope: the module, if every staged file is in the same one: branchly-domain -> domain, frontend ->
+#          frontend, build-logic -> build-logic.
+#   Issue: a number at the start of the branch name, after any <type>/, becomes a "Refs #42" footer.
+#
+# It leaves alone messages that already have text: git commit -m or -F (which includes IntelliJ's commit
+# window), --amend, merges and squashes. A subject you've already started is kept as it is.
+#
+# Installed by ./gradlew setupGit, next to the commit-msg hook that checks the result.
+
+message_file="$1"
+source="$2"
+
+case "$source" in
+    message | merge | squash | commit)
+        exit 0
+        ;;
+esac
+
+# The commit types are the template names, the same list the commit-msg hook accepts.
+types=""
+for template in docs/templates/git/*.txt; do
+    name=$(basename "$template" .txt)
+    if [ "$name" != "commit" ]; then
+        types="$types$name|"
+    fi
+done
+types="${types}revert"
+
+# --- What kind of files are staged, and in which module ---------------------------------------------
+
+kinds=""
+scopes=""
+staged=$(git diff --cached --name-only)
+
+while IFS= read -r file; do
+    if [ -z "$file" ]; then
+        continue
+    fi
+
+    case "$file" in
+        gradle/libs.versions.toml | package.json | package-lock.json | */package.json | */package-lock.json)
+            kind=deps ;;
+        docs/* | *.md)
+            kind=docs ;;
+        .github/*)
+            kind=ci ;;
+        */src/test/* | *.spec.ts)
+            kind=test ;;
+        build-logic/* | gradle/* | *.gradle.kts | gradlew | gradlew.bat | gradle.properties)
+            kind=build ;;
+        *)
+            kind=code ;;
+    esac
+
+    case "$file" in
+        branchly-*/*)
+            scope=${file%%/*}
+            scope=${scope#branchly-} ;;
+        frontend/* | build-logic/*)
+            scope=${file%%/*} ;;
+        *)
+            scope=none ;;
+    esac
+
+    kinds="$kinds $kind"
+    scopes="$scopes $scope"
+done <<STAGED
+$staged
+STAGED
+
+# Prints the value if every word in the list is that same value, and nothing otherwise.
+only() {
+    printf '%s\n' $1 | sort -u | awk 'NF { count++; value = $0 } END { if (count == 1) print value }'
+}
+
+kind=$(only "$kinds")
+scope=$(only "$scopes")
+if [ "$scope" = "none" ]; then
+    scope=""
+fi
+
+type=""
+case "$kind" in
+    docs | ci | test | build)
+        type=$kind ;;
+    deps)
+        type=build
+        scope=deps ;;
+esac
+
+# Dependency files alongside other build files are still a build change.
+if [ -z "$type" ] && [ -n "$kinds" ] && [ -z "$(printf '%s\n' $kinds | grep -vxE 'deps|build')" ]; then
+    type=build
+fi
+
+# --- The branch name -------------------------------------------------------------------------------
+
+branch=$(git symbolic-ref --short -q HEAD)
+branch_type=$(printf '%s\n' "$branch" | sed -nE "s#^($types)/.*#\1#p")
+issue=$(printf '%s\n' "$branch" | sed -nE "s#^(($types)/)?([0-9]+)([-_].*)?\$#\3#p")
+
+if [ -z "$type" ]; then
+    type=$branch_type
+fi
+
+# --- Write the subject and footer ------------------------------------------------------------------
+
+first_line=$(head -n 1 "$message_file")
+
+if [ -z "$first_line" ]; then
+    # The general template, or no template: the whole prefix is ours to fill in.
+    if [ -n "$type" ]; then
+        subject="$type${scope:+($scope)}: "
+    else
+        subject=""
+    fi
+elif printf '%s\n' "$first_line" | grep -qE "^($types): ?\$"; then
+    # A type template, such as `git feat`: keep its type and add the scope.
+    subject="${first_line%%:*}${scope:+($scope)}: "
+else
+    # The subject is already started; leave it.
+    subject="$first_line"
+fi
+
+footer=""
+if [ -n "$issue" ] && ! grep -qE "#$issue([^0-9]|\$)" "$message_file"; then
+    footer="Refs #$issue"
+fi
+
+# The footer goes under the template's "# Footer" comment line, or two lines below the subject if there
+# isn't one. It mustn't go at the very end: with git commit -v, everything below the diff marker is dropped.
+has_footer_line=$(grep -c '^# Footer' "$message_file")
+updated="$message_file.prepared"
+
+awk -v subject="$subject" -v footer="$footer" -v has_footer_line="$has_footer_line" '
+    NR == 1 {
+        print subject
+        next
+    }
+    NR == 2 && footer != "" && has_footer_line == 0 {
+        print ""
+        print footer
+        footer = ""
+    }
+    { print }
+    /^# Footer/ && footer != "" {
+        print footer
+        footer = ""
+    }
+    END {
+        if (footer != "") {
+            print ""
+            print footer
+        }
+    }
+' "$message_file" > "$updated" && mv "$updated" "$message_file"

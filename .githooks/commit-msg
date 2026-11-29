@@ -1,0 +1,58 @@
+#!/bin/sh
+# Rejects a commit whose subject line isn't a Conventional Commit: <type>(<scope>): <summary>.
+# The types are the templates in docs/templates/git, plus revert. Git runs hooks from the top of the
+# repository, so the relative path works from any folder.
+#
+# Installed by ./gradlew setupGit. Skip it for one commit with git commit --no-verify.
+
+message_file="$1"
+max_length=72
+
+# The first line that isn't a comment or blank. Git strips the comments after this hook runs.
+subject=$(grep -v '^#' "$message_file" | grep -v '^[[:space:]]*$' | head -n 1)
+
+# Messages Git writes itself.
+case "$subject" in
+    "Merge "* | "Revert \""* | "fixup! "* | "squash! "* | "amend! "*)
+        exit 0
+        ;;
+esac
+
+types=""
+for template in docs/templates/git/*.txt; do
+    name=$(basename "$template" .txt)
+    if [ "$name" != "commit" ]; then
+        types="$types$name|"
+    fi
+done
+types="${types}revert"
+
+fail() {
+    echo "commit-msg: $1" >&2
+    echo "" >&2
+    echo "  Your subject:  $subject" >&2
+    echo "  Expected:      <type>(<scope>): <summary>   e.g. fix(api): reject unknown places" >&2
+    echo "  Types:         $(echo "$types" | tr '|' ' ')" >&2
+    echo "" >&2
+    echo "  Your message is kept in .git/COMMIT_EDITMSG. See docs/templates/git/README.md." >&2
+    exit 1
+}
+
+# Only the prefix: the prepare-commit-msg hook filled it in, and the editor was closed without a summary.
+if printf '%s\n' "$subject" | grep -Eq "^($types)(\([a-z0-9-]+\))?!?:[[:space:]]*\$"; then
+    fail "the summary after the colon is empty."
+fi
+
+if ! printf '%s\n' "$subject" | grep -Eq "^($types)(\([a-z0-9-]+\))?!?: [^ ]"; then
+    fail "the subject doesn't start with a type."
+fi
+
+case "$subject" in
+    *.)
+        fail "the subject ends with a period."
+        ;;
+esac
+
+if [ "${#subject}" -gt "$max_length" ]; then
+    fail "the subject is ${#subject} characters; keep it to $max_length or fewer."
+fi

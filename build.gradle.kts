@@ -2,5 +2,6 @@
 // Each module declares the plugins it needs.
 
 plugins {
+    id("branchly.git-setup")
     id("branchly.test-summary")
 }
