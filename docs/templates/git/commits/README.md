@@ -65,12 +65,23 @@ left to type:
 | Only `libs.versions.toml` or `package*.json` | any | `build(deps): ` |
 | Only Gradle files or `build-logic/` | any | `build: ` (`build(build-logic): ` if all in there) |
 | Code in one module, with `git feat` | any | `feat(api): ` |
-| Code in two modules | `fix/42-blank-names` | `fix: `, plus `Refs #42` as a footer |
+| Code in two modules | `bugfix/42` | `fix: `, plus `Refs #42` as a footer |
 | Code | `main` | blank: there's nothing to go on |
 
-The type comes from the files when they're all one kind, otherwise from a branch named
-`<type>/...`; the scope is added when every file is in the same module. A number at the start of
-the branch name (`fix/42-...` or `42-...`) becomes a `Refs #42` footer. Messages that already have
+The type comes from the files when they're all one kind, otherwise from the branch prefix in
+[the branch names](../../github/branch-temlates.md):
+
+| Branch | Type |
+|---|---|
+| `feature/` | `feat` |
+| `bugfix/`, `hotfix/` | `fix` |
+| `documentation/` | `docs` |
+| `ci-cd/` | `ci` |
+| `refactor/`, `style/`, `chore/` | the same |
+| `release/`, `experiment/` | none: they hold all kinds of commits |
+
+The scope is added when every file is in the same module. A number right after the prefix
+(`bugfix/42` or `feature/42-person-timeline`) becomes a `Refs #42` footer. Messages that already have
 text are left alone: `-m`, `-F`, `--amend`, merges and squashes. IntelliJ's commit window passes
 its message with `-F`, so it isn't pre-filled there; the check still runs.
 
@@ -83,27 +94,58 @@ git commit -m "fix(api): reject unknown places"
 ## The changelog
 
 After every commit, pull, merge, rebase and amend, a hook runs `scripts/update_changelog.py`, which
-rebuilds the `[Unreleased]` section of `CHANGELOG.md` from the commits since the last `v*` tag:
+rebuilds the `[Unreleased]` section of `CHANGELOG.md` from the commits since the last `v*` tag. Each
+version follows [the changelog template](../../changelog-entry-template.md):
 
 | Commit type | Changelog heading |
 |---|---|
 | `feat` | Added |
-| `perf`, `revert` | Changed |
+| `revert` | Changed |
 | `fix` | Fixed |
+| `docs` | Documentation |
+| `perf` | Miscellaneous |
 | anything marked breaking (`feat!:` or a `BREAKING CHANGE:` footer) | its own heading, or Changed |
 
-Other types are left out, since users don't notice them. The hook only changes the file in your
-working tree, so the update goes in with the next commit you stage it in; the hook can't add it to
-the commit that triggered it, because that commit's hash is in the entry.
+Other types are left out, since users don't notice them, and so are commits that only change
+`CHANGELOG.md`. The hook only changes the file in your working tree, so the update goes in with the
+next commit you stage it in.
 
-The commit entries, the lines ending in a linked hash, are rebuilt each time, so to reword one,
-reword the commit. Anything else you write in `[Unreleased]` is kept under its heading, above the
-commit entries, and moves into the release with them; that's the place for notes no commit covers,
-such as a `### Security` or `### Deprecated` line. Released sections are never touched.
+Each commit entry ends in a hidden `<!-- 9fcb841 -->` comment with its commit's hash. It doesn't
+show when the Markdown is rendered; it's how the script knows the line is its own. Those lines are
+rebuilt each time, so to reword one, reword the commit. Everything else you write in `[Unreleased]`
+is kept and moves into the release with it:
+
+- Bullets stay under their heading, above the commit entries. That's the place for notes no commit
+  covers, such as a `### Security`, `### Deprecated` or `### Removed` line.
+- Paragraphs that aren't a list become the version's summary, at the end of the section, as in the
+  template.
+
+Released sections are never touched.
 
 If a rebase or merge stops on a conflict in `CHANGELOG.md`, it doesn't matter which side you keep:
 `git checkout --ours CHANGELOG.md`, `git add` it and continue, and the hook rebuilds the section
 once the rebase or merge is done.
 
-To release, run `scripts/update_changelog.py --release 1.2.0`, commit the result, then tag that
-commit `v1.2.0`. The next run starts from the tag.
+## Releasing
+
+1. Run `scripts/update_changelog.py --release 1.2.0`. It moves `[Unreleased]` into
+   `## **[1.2.0] - <today>**`.
+2. Optionally, preview the GitHub release notes with `scripts/update_changelog.py --notes 1.2.0`.
+3. Commit the change, then tag and push it: `git tag v1.2.0 && git push origin v1.2.0`.
+
+Pushing the tag runs the release workflow (`.github/workflows/release.yml`), which publishes a GitHub
+release with those notes, laid out as in [the release template](../../github/release-template.md):
+
+| Release notes | From |
+|---|---|
+| New Features | Added |
+| Enhancements | Changed, Miscellaneous |
+| Bug Fixes | Fixed, Security |
+| Breaking Changes | entries marked **Breaking:**, Deprecated, Removed |
+| Dependencies | `build(deps)` and `build(deps-dev)` commits since the previous tag |
+| Contributors | the commits' authors since the previous tag, without bots |
+| Documentation | Documentation, plus a link to the README |
+
+The summary paragraph goes under the release date. Parts with nothing in them are left out, and so
+is the template's Installation part, since there's nothing to install yet. The next changelog run
+starts from the new tag.
