@@ -93,3 +93,7 @@ gradle-app.setting
 
 ### AI ###
 .claude/
+
+### Python ###
+# Python's bytecode caches, written when the changelog script runs.
+__pycache__/

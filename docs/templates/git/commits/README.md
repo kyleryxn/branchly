@@ -107,8 +107,9 @@ version follows [the changelog template](../../changelog-entry-template.md):
 | anything marked breaking (`feat!:` or a `BREAKING CHANGE:` footer) | its own heading, or Changed |
 
 Other types are left out, since users don't notice them, and so are commits that only change
-`CHANGELOG.md`. The hook only changes the file in your working tree, so the update goes in with the
-next commit you stage it in.
+`CHANGELOG.md`. This mapping, the release notes' headings and the other settings are in
+`scripts/changelog/config.py`. The hook only changes the file in your working tree, so the update
+goes in with the next commit you stage it in.
 
 Each commit entry ends in a hidden `<!-- 9fcb841 -->` comment with its commit's hash. It doesn't
 show when the Markdown is rendered; it's how the script knows the line is its own. Those lines are
