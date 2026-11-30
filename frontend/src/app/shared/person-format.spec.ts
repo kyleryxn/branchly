@@ -1,4 +1,4 @@
-import { faMars, faQuestion, faVenus } from '@fortawesome/free-solid-svg-icons';
+import { faGenderless, faMars, faVenus } from '@fortawesome/free-solid-svg-icons';
 import { displayName, genderIcon, formatEventPlace, formatPartialDate, lifePlaces, lifespan } from './person-format';
 import { PersonDto } from '../api/tree-graph.model';
 
@@ -38,7 +38,7 @@ describe('genderIcon', () => {
   it.each([
     ['MALE', faMars],
     ['FEMALE', faVenus],
-    ['UNKNOWN', faQuestion],
+    ['UNKNOWN', faGenderless],
   ] as const)('Shows %s as the %O icon', (sex, icon) => {
     expect(genderIcon(person({ sex }))).toBe(icon);
   });
