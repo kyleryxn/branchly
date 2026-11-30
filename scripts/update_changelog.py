@@ -7,8 +7,10 @@ an optional summary paragraph at the end of each version.
 The commit entries in [Unreleased] are rebuilt from every commit since the last release tag, so they
 always match the history, survive rebases and squashes, and running the script twice changes nothing.
 Each one ends in a hidden <!-- hash --> comment, which is how the script knows it wrote the line; it
-doesn't show when the Markdown is rendered. Everything else is kept: your own bullets stay under their
-heading, above the commit entries, and paragraphs that aren't a list become the summary at the end.
+doesn't show when the Markdown is rendered, and --release removes it. A bullet whose comment was
+deleted by hand is still recognized while its text matches the commit's. Everything else is kept:
+your own bullets stay under their heading, above the commit entries, and paragraphs that aren't a
+list become the summary at the end.
 Released sections are never touched.
 
 Which commits make it in, and under which heading, is set by SECTIONS below. Merges, commits that only
@@ -123,16 +125,19 @@ class Commit:
         """Returns the summary with its first letter capitalized."""
         return self.summary[0].upper() + self.summary[1:]
 
-    def entry(self) -> str:
-        """Returns the commit as a changelog bullet, ending in the hidden comment that marks it as generated."""
+    def text(self) -> str:
+        """Returns the commit as a changelog bullet, without the hidden comment."""
         parts = ["-"]
         if self.breaking:
             parts.append(BREAKING_LABEL.strip())
         if self.scope:
             parts.append(f"**{self.scope}:**")
         parts.append(self.sentence())
-        parts.append(f"<!-- {self.hash[:7]} -->")
         return " ".join(parts)
+
+    def entry(self) -> str:
+        """Returns the commit as a changelog bullet, ending in the hidden comment that marks it as generated."""
+        return f"{self.text()} <!-- {self.hash[:7]} -->"
 
 
 @dataclass
@@ -378,11 +383,20 @@ def render_body(commits: list[Commit], section: Section) -> list[str]:
     Returns a version's body: one ### heading per kind of change that has entries, with the hand-written
     bullets first and the commits, breaking ones first, after; then the summary paragraphs.
 
+    A bullet without the hidden comment that reads exactly like a commit's entry is taken to be that
+    entry with its comment deleted, so it's replaced rather than listed twice.
+
     :param commits: the commits in the version, newest first
     :param section: the version's current body, whose hand-written lines are kept
     """
+    commit_texts = {commit.text() for commit in commits}
+
+    def is_generated(item: list[str]) -> bool:
+        """Tells whether a list item is a commit entry, with or without its hidden comment."""
+        return GENERATED_PATTERN.match(item[0]) is not None or (len(item) == 1 and item[0] in commit_texts)
+
     manual = {
-        heading: [line for item in list_items(lines) if not GENERATED_PATTERN.match(item[0]) for line in item]
+        heading: [line for item in list_items(lines) if not is_generated(item) for line in item]
         for heading, lines in section.lists.items()
     }
 
@@ -421,7 +435,8 @@ def update(text: str, release: str | None, today: datetime.date) -> str:
     if release is not None:
         if not body:
             sys.exit("There's nothing in [Unreleased] to release.")
-        body = ["", f"## **[{release}] - {today.isoformat()}**", *body]
+        # A released section is never rebuilt, so its entries no longer need their hidden comments.
+        body = ["", f"## **[{release}] - {today.isoformat()}**", *(MARKER_PATTERN.sub("", line) for line in body)]
 
     result = head + body
     if released:

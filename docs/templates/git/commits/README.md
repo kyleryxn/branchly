@@ -112,8 +112,12 @@ next commit you stage it in.
 
 Each commit entry ends in a hidden `<!-- 9fcb841 -->` comment with its commit's hash. It doesn't
 show when the Markdown is rendered; it's how the script knows the line is its own. Those lines are
-rebuilt each time, so to reword one, reword the commit. Everything else you write in `[Unreleased]`
-is kept and moves into the release with it:
+rebuilt each time, so to reword one, reword the commit. `--release` removes the comments from the
+version it creates, since released sections are never rebuilt. If you delete a comment by hand, the
+line is still recognized as long as its text matches the commit's, and the comment comes back on the
+next run; edit the text too and it counts as your own line, next to a fresh entry for the commit.
+
+Everything else you write in `[Unreleased]` is kept and moves into the release with it:
 
 - Bullets stay under their heading, above the commit entries. That's the place for notes no commit
   covers, such as a `### Security`, `### Deprecated` or `### Removed` line.
