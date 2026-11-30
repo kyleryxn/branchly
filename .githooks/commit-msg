@@ -1,6 +1,6 @@
 #!/bin/sh
 # Rejects a commit whose subject line isn't a Conventional Commit: <type>(<scope>): <summary>.
-# The types are the templates in docs/templates/git, plus revert. Git runs hooks from the top of the
+# The types are the templates in docs/templates/git/commits, plus revert. Git runs hooks from the top of the
 # repository, so the relative path works from any folder.
 #
 # Installed by ./gradlew setupGit. Skip it for one commit with git commit --no-verify.
@@ -19,7 +19,7 @@ case "$subject" in
 esac
 
 types=""
-for template in docs/templates/git/*.txt; do
+for template in docs/templates/git/commits/*.txt; do
     name=$(basename "$template" .txt)
     if [ "$name" != "commit" ]; then
         types="$types$name|"
@@ -34,7 +34,7 @@ fail() {
     echo "  Expected:      <type>(<scope>): <summary>   e.g. fix(api): reject unknown places" >&2
     echo "  Types:         $(echo "$types" | tr '|' ' ')" >&2
     echo "" >&2
-    echo "  Your message is kept in .git/COMMIT_EDITMSG. See docs/templates/git/README.md." >&2
+    echo "  Your message is kept in .git/COMMIT_EDITMSG. See docs/templates/git/commits/README.md." >&2
     exit 1
 }
 

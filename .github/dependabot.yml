@@ -4,7 +4,7 @@
 # Minor and patch updates come grouped into one pull request per ecosystem each week, so they don't
 # flood the PR list. Major updates come one per pull request, since they're the ones that can break things.
 #
-# Commit messages follow docs/templates/git: "build(deps): bump ...", or "build(deps-dev): bump ..." for
+# Commit messages follow docs/templates/git/commits: "build(deps): bump ...", or "build(deps-dev): bump ..." for
 # npm devDependencies.
 
 version: 2

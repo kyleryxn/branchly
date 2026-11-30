@@ -11,7 +11,7 @@ import kotlin.io.path.extension
 import kotlin.io.path.nameWithoutExtension
 
 /**
- * Sets up Git for this clone, so commit messages follow the templates in `docs/templates/git`:
+ * Sets up Git for this clone, so commit messages follow the templates in `docs/templates/git/commits`:
  *
  * - `commit.template` opens every `git commit` with the general template, `commit.txt`;
  * - one alias per type template, so `git feat` opens the editor with `feat: ` already typed;

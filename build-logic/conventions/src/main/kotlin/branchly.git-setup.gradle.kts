@@ -6,6 +6,6 @@ tasks.register<SetupGit>("setupGit") {
     description = "Sets up this clone's commit template, per-type commit aliases, and commit and changelog hooks."
 
     repoDir = layout.projectDirectory
-    templateDir = layout.projectDirectory.dir("docs/templates/git")
+    templateDir = layout.projectDirectory.dir("docs/templates/git/commits")
     hooksPath = ".githooks"
 }

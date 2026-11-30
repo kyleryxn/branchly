@@ -3,11 +3,13 @@
 # and the branch name. Only the summary is left to type.
 #
 #   Type:  from the files, if they're all one kind: only docs -> docs, only .github -> ci, only tests ->
-#          test, only build files -> build, only dependency files -> build(deps). Otherwise from a branch
-#          named <type>/..., such as feat/42-person-timeline. Otherwise left blank.
+#          test, only build files -> build, only dependency files -> build(deps). Otherwise from the
+#          branch prefix: feature/ -> feat, bugfix/ and hotfix/ -> fix, documentation/ -> docs,
+#          ci-cd/ -> ci, refactor/, style/ and chore/ -> themselves. Otherwise left blank.
 #   Scope: the module, if every staged file is in the same one: branchly-domain -> domain, frontend ->
 #          frontend, build-logic -> build-logic.
-#   Issue: a number at the start of the branch name, after any <type>/, becomes a "Refs #42" footer.
+#   Issue: a number at the start of the branch name, after any prefix, such as bugfix/42 or
+#          feature/42-person-timeline, becomes a "Refs #42" footer.
 #
 # It leaves alone messages that already have text: git commit -m or -F (which includes IntelliJ's commit
 # window), --amend, merges and squashes. A subject you've already started is kept as it is.
@@ -25,7 +27,7 @@ esac
 
 # The commit types are the template names, the same list the commit-msg hook accepts.
 types=""
-for template in docs/templates/git/*.txt; do
+for template in docs/templates/git/commits/*.txt; do
     name=$(basename "$template" .txt)
     if [ "$name" != "commit" ]; then
         types="$types$name|"
@@ -102,9 +104,23 @@ fi
 
 # --- The branch name -------------------------------------------------------------------------------
 
+# Branch prefixes from docs/templates/github/branch-temlates.md, and the commit type each one means.
+# release/ and experiment/ branches hold all kinds of commits, so they don't suggest one.
 branch=$(git symbolic-ref --short -q HEAD)
-branch_type=$(printf '%s\n' "$branch" | sed -nE "s#^($types)/.*#\1#p")
-issue=$(printf '%s\n' "$branch" | sed -nE "s#^(($types)/)?([0-9]+)([-_].*)?\$#\3#p")
+branch_type=""
+case "$branch" in
+    feature/* | feat/*)
+        branch_type=feat ;;
+    bugfix/* | hotfix/* | fix/*)
+        branch_type=fix ;;
+    documentation/* | docs/*)
+        branch_type=docs ;;
+    ci-cd/* | ci/*)
+        branch_type=ci ;;
+    refactor/* | style/* | chore/* | perf/* | test/* | build/*)
+        branch_type=${branch%%/*} ;;
+esac
+issue=$(printf '%s\n' "$branch" | sed -nE "s#^([a-z-]+/)?([0-9]+)([-_].*)?\$#\2#p")
 
 if [ -z "$type" ]; then
     type=$branch_type
